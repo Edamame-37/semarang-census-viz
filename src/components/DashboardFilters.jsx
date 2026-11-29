@@ -23,11 +23,11 @@ export default function DashboardFilters({ state, districts, visibleCount, searc
       <label className="field">
         <span>Filter kelompok</span>
         <select value={state.selectedQuadrant} onChange={(event) => onChange({ selectedQuadrant: event.target.value })}>
-          <option value="ALL">Semua kelompok</option>
-          <option value="A">A · Padat + tumbuh di atas acuan</option>
-          <option value="B">B · Padat di atas acuan</option>
-          <option value="C">C · Tumbuh di atas acuan</option>
-          <option value="D">D · Tidak di atas kedua acuan</option>
+          <option value="ALL">Semua kelompok (16 kecamatan)</option>
+          <option value="A">A · Padat &amp; tumbuh cepat (&gt; acuan kota)</option>
+          <option value="B">B · Padat tinggi (&gt; acuan), tumbuh lambat</option>
+          <option value="C">C · Kepadatan rendah, tumbuh cepat (&gt; acuan)</option>
+          <option value="D">D · Kepadatan &amp; pertumbuhan di bawah acuan</option>
         </select>
       </label>
       <div className="filter-bar__status" aria-live="polite" aria-atomic="true">

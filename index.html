@@ -1,18 +1,3494 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#17263c" />
-    <meta name="description" content="Dashboard interaktif demografi, kepadatan, pertumbuhan, dan rasio jenis kelamin 16 kecamatan Kota Semarang berdasarkan data BPS 2023." />
-    <meta property="og:title" content="Demografi dan rasio jenis kelamin di kota Semarang" />
-    <meta property="og:description" content="Jelajahi data demografi BPS 2023 untuk 16 kecamatan Kota Semarang." />
-    <meta property="og:type" content="website" />
-    <title>Demografi dan rasio jenis kelamin di kota Semarang • BPS 2023</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uji Evaluasi Dashboard Demografi Kota Semarang (BPS 2023) — Versi Revisi</title>
+  <style>
+    :root {
+      --bg: #f7f8f9;
+      --surface: #ffffff;
+      --surface-muted: #eef1f3;
+      --text: #18232e;
+      --text-muted: #5b6875;
+      --border: #ccd3d9;
+      --border-strong: #8996a3;
+      --primary: #16527d;
+      --primary-hover: #0e3e61;
+      --primary-soft: #e6eef4;
+      --benchmark: #4f5e6b;
+      --group-a: #9b4e1c;
+      --group-b: #285d8d;
+      --group-c: #146f67;
+      --group-d: #68737e;
+      --focus: #0869b7;
+      --danger: #9d3434;
+      --radius-card: 6px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 24px;
+      --space-6: 32px;
+      --space-7: 48px;
+      --space-8: 64px;
+      --text-xs: .75rem;
+      --text-sm: .875rem;
+      --text-md: 1rem;
+      --text-lg: 1.125rem;
+      --control-height: 42px;
+    }
+
+    .site-header,
+    main,
+    .site-footer {
+      width: min(100% - clamp(32px, 5vw, 72px), 1380px);
+      margin-inline: auto;
+    }
+
+    .site-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 48px;
+      align-items: end;
+      padding-block: 38px 28px;
+      border-bottom: 3px solid var(--text);
+    }
+
+    .site-header__content {
+      max-width: 980px;
+    }
+
+    .site-header__kicker,
+    .section-index,
+    .chart-index,
+    .detail-panel__label,
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--primary);
+      font-size: .72rem;
+      font-weight: 750;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .site-header h1 {
+      max-width: 900px;
+      margin: 0;
+      font-size: clamp(1.9rem, 3.6vw, 3.35rem);
+      font-weight: 720;
+      letter-spacing: -.045em;
+    }
+
+    .site-header__summary {
+      max-width: 760px;
+      margin: 12px 0 18px;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .site-header__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 12px;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: .78rem;
+    }
+
+    .site-header__meta span {
+      color: var(--border-strong);
+    }
+
+    .site-header__actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 2px;
+    }
+
+    .button,
+    .text-button {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      font-weight: 680;
+      cursor: pointer;
+    }
+
+    .button--primary {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .button--primary:hover {
+      background: var(--primary);
+    }
+
+    .button--secondary {
+      border-color: var(--border);
+      background: transparent;
+      color: var(--text);
+    }
+
+    .button--secondary:hover {
+      border-color: var(--text);
+    }
+
+    .text-action,
+    .text-button {
+      padding: 3px 0;
+      border: 0;
+      border-bottom: 1px solid currentColor;
+      border-radius: 0;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 680;
+      text-decoration: none;
+    }
+
+    main {
+      padding-block: 44px 80px;
+    }
+
+    .overview,
+    .dashboard-zone,
+    .methodology {
+      margin-bottom: 64px;
+      scroll-margin-top: 20px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 28px;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.2vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+
+    .section-heading__note,
+    .scope-note {
+      max-width: 500px;
+      margin: 0;
+      color: var(--text-muted);
+      font-size: .8rem;
+      text-align: right;
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-block: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .stat-item {
+      min-width: 0;
+      padding: 22px 24px 20px;
+    }
+
+    .stat-item+.stat-item {
+      border-left: 1px solid var(--border);
+    }
+
+    .stat-item__label {
+      margin: 0 0 12px;
+      color: var(--text-muted);
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .stat-item__measure {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 7px;
+      margin: 0 0 12px;
+    }
+
+    .stat-item__measure strong {
+      font-size: clamp(1.65rem, 3vw, 2.35rem);
+      font-weight: 720;
+      letter-spacing: -.045em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-item__measure span {
+      color: var(--text);
+      font-size: .78rem;
+      font-weight: 650;
+    }
+
+    .stat-item__note {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: .74rem;
+    }
+
+    .insight-summary {
+      display: flex;
+      align-items: baseline;
+      gap: 14px 28px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: .78rem;
+    }
+
+    .insight-summary>span {
+      color: var(--text);
+      font-weight: 720;
+    }
+
+    .insight-summary p {
+      margin: 0;
+    }
+
+    .insight-summary strong {
+      color: var(--primary);
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: minmax(260px, 1.6fr) minmax(230px, 1fr) auto auto;
+      gap: 18px;
+      align-items: end;
+      margin: -24px 0 64px;
+      padding: 18px 0;
+      border-block: 1px solid var(--border);
+    }
+
+    .field {
+      display: grid;
+      gap: var(--space-2);
+      color: var(--text-muted);
+      font-size: var(--text-xs);
+      font-weight: 680;
+    }
+
+    .field small {
+      max-width: 620px;
+      font-size: .7rem;
+      font-weight: 450;
+      line-height: 1.35;
+    }
+
+    .search-control {
+      position: relative;
+    }
+
+    .search-control input {
+      padding-right: 128px;
+    }
+
+    .search-clear {
+      position: absolute;
+      inset: 1px 1px 1px auto;
+      padding-inline: 10px;
+      border: 0;
+      border-left: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      font-size: .72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field input,
+    .field select,
+    .compact-field select {
+      width: 100%;
+      min-height: var(--control-height);
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .filter-bar__status {
+      display: grid;
+      min-width: 128px;
+      align-content: center;
+      min-height: 40px;
+      color: var(--text-muted);
+      font-size: .7rem;
+    }
+
+    .filter-bar__status strong {
+      color: var(--text);
+      font-size: .88rem;
+    }
+
+    .analysis-grid {
+      display: grid;
+      align-items: start;
+      gap: 36px;
+    }
+
+    .analysis-grid--main {
+      grid-template-columns: minmax(560px, 7fr) minmax(430px, 5fr);
+    }
+
+    .analysis-grid--split {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 36px;
+    }
+
+    .detail-panel {
+      margin-bottom: 36px;
+      padding: 20px 0;
+      border-block: 1px solid var(--border);
+    }
+
+    .detail-panel__header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .detail-panel h3 {
+      margin: 0;
+      font-size: 1.45rem;
+    }
+
+    .icon-button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: transparent;
+      font-size: 1.35rem;
+      cursor: pointer;
+    }
+
+    .detail-comparison-scroll {
+      margin-top: var(--space-4);
+      overflow-x: auto;
+      border-block: 1px solid var(--border);
+    }
+
+    .detail-comparison {
+      min-width: 760px;
+      font-size: .78rem;
+    }
+
+    .detail-comparison th,
+    .detail-comparison td {
+      padding: 9px 12px;
+    }
+
+    .detail-comparison th:first-child,
+    .detail-comparison td:first-child {
+      position: static;
+    }
+
+    .detail-comparison thead th {
+      color: var(--text-muted);
+      font-size: .7rem;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    .detail-comparison tbody th {
+      color: var(--text);
+      font-weight: 680;
+    }
+
+    .detail-comparison tbody th small {
+      display: block;
+      color: var(--text-muted);
+      font-size: .66rem;
+      font-weight: 450;
+    }
+
+    .detail-comparison td {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .detail-classification {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--text-muted);
+      font-size: .78rem;
+    }
+
+    .detail-classification strong {
+      color: var(--text);
+    }
+
+    .classification-mark {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-content: center;
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 800;
+    }
+
+    .classification-mark--A {
+      background: var(--group-a);
+    }
+
+    .classification-mark--B {
+      background: var(--group-b);
+    }
+
+    .classification-mark--C {
+      background: var(--group-c);
+    }
+
+    .classification-mark--D {
+      background: var(--group-d);
+    }
+
+    .detail-source {
+      margin: 12px 0 0;
+      color: var(--text-muted);
+      font-size: .74rem;
+    }
+
+    .detail-panel__prompt {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      color: var(--text-muted);
+    }
+
+    .detail-panel__prompt>span {
+      color: var(--primary);
+      font-size: 1.55rem;
+    }
+
+    .detail-panel__prompt h3,
+    .detail-panel__prompt p {
+      margin: 0;
+    }
+
+    .methodology {
+      padding-top: 10px;
+      border-top: 3px solid var(--text);
+    }
+
+    .methodology-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    .methodology h3 {
+      margin-bottom: 8px;
+      font-size: .95rem;
+    }
+
+    .methodology article p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: .82rem;
+    }
+
+    .source-callout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 30px;
+      padding: 18px 0;
+      border-block: 1px solid var(--border);
+    }
+
+    .source-callout p {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+      font-size: .8rem;
+    }
+
+    .source-callout a {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .visual-guide__grid {
+      display: grid;
+      grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr);
+      gap: 32px;
+      align-items: start;
+    }
+
+    .zone-wireframe {
+      margin: 0;
+    }
+
+    .zone-wireframe__frame {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 8px;
+      min-height: 340px;
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+
+    .zone-wireframe__block {
+      display: grid;
+      align-content: center;
+      gap: 4px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: .74rem;
+      line-height: 1.35;
+    }
+
+    .zone-wireframe__block strong {
+      color: var(--text);
+      font-size: .78rem;
+    }
+
+    .zone-wireframe__block span {
+      color: var(--text-muted);
+    }
+
+    .zone-wireframe__block--top {
+      min-height: 76px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .zone-wireframe__block--middle {
+      min-height: 150px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .zone-wireframe__block--bottom {
+      min-height: 96px;
+      border-left: 4px solid var(--border-strong);
+    }
+
+    .zone-wireframe figcaption {
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: .72rem;
+      line-height: 1.4;
+    }
+
+    .encoding-rules h3 {
+      margin: 0 0 8px;
+      font-size: .95rem;
+    }
+
+    .encoding-rules h3+h3,
+    .encoding-rules ul+h3,
+    .encoding-rules p+h3 {
+      margin-top: 20px;
+    }
+
+    .encoding-rules ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: .82rem;
+    }
+
+    .encoding-rules li+li {
+      margin-top: 8px;
+    }
+
+    .encoding-rules p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: .82rem;
+    }
+
+    .encoding-rules strong {
+      color: var(--text);
+    }
+
+    .encoding-table-wrap {
+      margin-top: 30px;
+      overflow-x: auto;
+      border-block: 1px solid var(--border-strong);
+    }
+
+    .encoding-table {
+      width: 100%;
+      min-width: 900px;
+      font-size: .76rem;
+    }
+
+    .encoding-table caption {
+      padding: 10px 0;
+      color: var(--text-muted);
+      font-size: .72rem;
+      text-align: left;
+    }
+
+    .encoding-table th,
+    .encoding-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      white-space: normal;
+      line-height: 1.4;
+    }
+
+    .encoding-table thead th {
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      font-size: .68rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .encoding-table tbody th {
+      color: var(--text);
+      font-weight: 680;
+    }
+
+    .encoding-table tbody tr:last-child th,
+    .encoding-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .encoding-table th:first-child,
+    .encoding-table td:first-child {
+      position: static;
+      background: transparent;
+    }
+
+    .site-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 30px;
+      padding-block: 24px 38px;
+      border-top: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-size: .74rem;
+    }
+
+    .site-footer p {
+      max-width: 780px;
+      margin: 0;
+    }
+
+    .site-footer span {
+      margin-inline: 5px;
+      color: var(--border-strong);
+    }
+
+    @media (max-width: 1220px) {
+      .site-header {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      .site-header__actions {
+        padding: 0;
+      }
+
+      .stat-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stat-item:nth-child(3) {
+        border-left: 0;
+      }
+
+      .stat-item:nth-child(n + 3) {
+        border-top: 1px solid var(--border);
+      }
+
+      .analysis-grid--main,
+      .analysis-grid--split {
+        grid-template-columns: 1fr;
+      }
+
+      .methodology-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .visual-guide__grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-bar {
+        grid-template-columns: 1fr 1fr auto;
+      }
+
+      .filter-bar__status {
+        grid-column: 1 / 3;
+        grid-row: 2;
+      }
+    }
+
+    @media (max-width: 700px) {
+
+      .site-header,
+      main,
+      .site-footer {
+        width: min(100% - 28px, 1380px);
+      }
+
+      .site-header {
+        padding-block: 26px 20px;
+      }
+
+      .site-header h1 {
+        font-size: 2rem;
+      }
+
+      .site-header__actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .section-heading__note,
+      .scope-note {
+        text-align: left;
+      }
+
+      .stat-item {
+        padding: 17px 12px;
+      }
+
+      .stat-item__measure {
+        display: grid;
+        gap: 4px;
+      }
+
+      .stat-item__measure strong {
+        font-size: clamp(1.4rem, 8vw, 1.9rem);
+      }
+
+      .insight-summary {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .filter-bar {
+        grid-template-columns: 1fr;
+        margin-bottom: 52px;
+      }
+
+      .filter-bar__status {
+        grid-column: auto;
+        grid-row: auto;
+      }
+
+      .text-button {
+        justify-self: start;
+        min-height: 32px;
+      }
+
+      .methodology-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .zone-wireframe__frame {
+        min-height: 0;
+      }
+
+      .search-control input {
+        padding-right: 10px;
+      }
+
+      .search-clear {
+        position: static;
+        width: max-content;
+        margin-top: var(--space-2);
+        padding: 0 0 2px;
+        border: 0;
+        border-bottom: 1px solid currentColor;
+      }
+
+      .detail-classification,
+      .source-callout,
+      .site-footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    .chart-card {
+      min-width: 0;
+      padding: 18px 0 28px;
+      border-top: 2px solid var(--text);
+    }
+
+    .chart-card__header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 92px;
+    }
+
+    .chart-card h2 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -.015em;
+    }
+
+    .chart-card__description {
+      max-width: 700px;
+      margin: 6px 0 0;
+      color: var(--text-muted);
+      font-size: .78rem;
+    }
+
+    .chart-card__actions {
+      flex: 0 0 auto;
+    }
+
+    .chart-index {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.74rem;
+      font-weight: 750;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .compact-field select {
+      min-width: 160px;
+    }
+
+    .chart {
+      width: 100%;
+      min-height: 440px;
+    }
+
+    .chart:focus-visible {
+      outline-offset: 5px;
+    }
+
+    .chart--tall {
+      min-height: 570px;
+    }
+
+    .chart--scatter {
+      min-height: 600px;
+    }
+
+    .metric-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      margin-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .metric-tabs button {
+      min-height: var(--control-height);
+      padding: 7px 14px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: .78rem;
+      font-weight: 680;
+      cursor: pointer;
+    }
+
+    .metric-tabs button[aria-pressed='true'] {
+      border-bottom-color: var(--primary);
+      color: var(--text);
+    }
+
+    .sort-control {
+      display: flex;
+      border: 1px solid var(--border);
+    }
+
+    .sort-control button {
+      min-height: 36px;
+      padding: 6px 10px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: .72rem;
+      font-weight: 680;
+      cursor: pointer;
+    }
+
+    .sort-control button+button {
+      border-left: 1px solid var(--border);
+    }
+
+    .sort-control button[aria-pressed='true'] {
+      background: var(--text);
+      color: #fff;
+    }
+
+    .chart-reference {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: 6px 10px;
+      margin: 0 0 var(--space-3);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .chart-reference--split {
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-5);
+    }
+
+    .chart-reference--split span {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .reference-line {
+      display: inline-block;
+      width: 24px;
+      height: 0;
+      border-top: 2px dashed var(--benchmark);
+    }
+
+    .reference-line--solid {
+      border-top-style: solid;
+    }
+
+    .chart-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-5);
+      margin-bottom: var(--space-2);
+      color: var(--text-muted);
+      font-size: .72rem;
+    }
+
+    .chart-facts strong {
+      color: var(--text);
+    }
+
+    .chart-footnote {
+      margin: 10px 0 0;
+      padding: 10px 0 0;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: .72rem;
+    }
+
+    .quadrant-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin: 8px 0 4px;
+      border-block: 1px solid var(--border);
+    }
+
+    .quadrant-chip {
+      display: grid;
+      gap: 1px;
+      padding: 9px 10px;
+      border: 0;
+      border-left: 4px solid;
+      border-radius: 0;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .quadrant-chip+.quadrant-chip {
+      border-top: 0;
+    }
+
+    .quadrant-chip strong {
+      font-size: .88rem;
+    }
+
+    .quadrant-chip span {
+      color: var(--text-muted);
+      font-size: .66rem;
+    }
+
+    .quadrant-chip--A {
+      border-left-color: var(--group-a);
+    }
+
+    .quadrant-chip--B {
+      border-left-color: var(--group-b);
+    }
+
+    .quadrant-chip--C {
+      border-left-color: var(--group-c);
+    }
+
+    .quadrant-chip--D {
+      border-left-color: var(--group-d);
+    }
+
+    .quadrant-chip.is-active {
+      background: var(--surface-muted);
+      box-shadow: inset 0 -3px var(--text);
+    }
+
+    .quadrant-legend {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px 12px;
+      margin-top: 10px;
+      color: var(--text-muted);
+      font-size: .68rem;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 4px;
+    }
+
+    .legend-dot--A {
+      background: var(--group-a);
+    }
+
+    .legend-dot--B {
+      background: var(--group-b);
+    }
+
+    .legend-dot--C {
+      background: var(--group-c);
+    }
+
+    .legend-dot--D {
+      background: var(--group-d);
+    }
+
+    .empty-state {
+      display: grid;
+      min-height: 300px;
+      place-content: center;
+      justify-items: center;
+      padding: 32px;
+      border-block: 1px solid var(--border);
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .table-card {
+      margin-top: 0;
+    }
+
+    .table-scroll-hint {
+      display: none;
+      margin: 0 0 8px;
+      color: var(--text-muted);
+      font-size: .74rem;
+    }
+
+    .table-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      border-block: 1px solid var(--border-strong);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1050px;
+      border-collapse: collapse;
+      font-size: .8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: inherit;
+      text-align: left;
+    }
+
+    thead {
+      background: var(--surface-muted);
+    }
+
+    th button {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: .72rem;
+      font-weight: 720;
+      cursor: pointer;
+    }
+
+    tbody tr {
+      background: var(--surface);
+    }
+
+    tbody tr:hover {
+      background: #f2f5f7;
+    }
+
+    tbody tr.is-selected {
+      background: var(--primary-soft);
+      box-shadow: inset 3px 0 var(--primary);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .table-row-button {
+      padding: 3px 0;
+      border: 0;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: transparent;
+      cursor: pointer;
+    }
+
+    .table-row-button:hover {
+      text-decoration-color: currentColor;
+    }
+
+    .group-badge {
+      display: inline-grid;
+      width: 23px;
+      height: 23px;
+      place-content: center;
+      color: #fff;
+      font-size: .7rem;
+      font-weight: 800;
+    }
+
+    .group-badge--A {
+      background: var(--group-a);
+    }
+
+    .group-badge--B {
+      background: var(--group-b);
+    }
+
+    .group-badge--C {
+      background: var(--group-c);
+    }
+
+    .group-badge--D {
+      background: var(--group-d);
+    }
+
+    @media (max-width: 700px) {
+      .chart-card {
+        padding-bottom: 24px;
+      }
+
+      .chart-card__header {
+        min-height: 0;
+        padding-inline: 0;
+        flex-direction: column;
+      }
+
+      .chart-card__actions,
+      .compact-field,
+      .compact-field select {
+        width: 100%;
+      }
+
+      .sort-control {
+        width: max-content;
+      }
+
+      .metric-tabs {
+        display: grid;
+        grid-template-columns: 1fr;
+        border: 1px solid var(--border);
+      }
+
+      .metric-tabs button {
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .metric-tabs button:last-child {
+        border-bottom: 0;
+      }
+
+      .metric-tabs button[aria-pressed='true'] {
+        border-left: 4px solid var(--primary);
+        border-bottom-color: var(--border);
+        background: var(--surface-muted);
+      }
+
+      .chart {
+        min-height: 400px;
+      }
+
+      .chart--tall {
+        min-height: 560px;
+      }
+
+      .chart--scatter {
+        min-height: 520px;
+      }
+
+      .quadrant-chips {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .quadrant-legend {
+        grid-template-columns: 1fr;
+      }
+
+      .table-scroll-hint {
+        display: block;
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    a {
+      color: var(--primary);
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1,
+    h2,
+    h3 {
+      color: var(--text);
+      line-height: 1.18;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    ::selection {
+      color: var(--text);
+      background: var(--primary-soft);
+    }
+
+    code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      z-index: 100;
+      padding: 10px 14px;
+      transform: translateY(-150%);
+      border-radius: 8px;
+      background: var(--text);
+      color: #fff;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    .app-shell {
+      min-height: 100vh;
+    }
+
+    .data-error {
+      max-width: 680px;
+      margin: 12vh auto;
+      padding: 32px;
+      border: 1px solid var(--danger);
+      border-radius: var(--radius-card);
+      background: var(--surface);
+    }
+
+    .data-error h1 {
+      font-size: 2rem;
+    }
+
+
+    div.grammarly-desktop-integration {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      -moz-user-select: none;
+      -webkit-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    div.grammarly-desktop-integration:before {
+      content: attr(data-content);
+    }
+
+
+    /* --- STYLING INSTRUMEN UJI EVALUASI (KUESIONER MULTI-STEP) --- */
+    .eval-banner {
+      background: #17263c;
+      color: #ffffff;
+      padding: 16px 24px;
+      border-bottom: 3px solid #16527d;
+    }
+
+    .eval-banner__inner {
+      width: min(100% - clamp(32px, 5vw, 72px), 1380px);
+      margin-inline: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eval-banner__title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0;
+      color: #ffffff;
+    }
+
+    .eval-banner__sub {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin: 2px 0 0;
+    }
+
+    .eval-step-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .eval-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+    }
+
+    .eval-pill.is-active {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .eval-pill.is-done {
+      background: #10b981;
+      color: #052e16;
+    }
+
+    .eval-container {
+      width: min(100% - clamp(32px, 5vw, 72px), 960px);
+      margin: 32px auto 64px;
+      background: #ffffff;
+      border: 1px solid #ccd3d9;
+      border-top: 4px solid #16527d;
+      border-radius: 6px;
+      padding: 28px 32px;
+      box-shadow: 0 8px 24px rgba(23, 38, 60, 0.06);
+    }
+
+    .eval-container h2 {
+      margin: 0 0 8px;
+      font-size: 1.4rem;
+      color: #18232e;
+    }
+
+    .eval-desc {
+      color: #475569;
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .eval-question-box {
+      background: #f1f5f9;
+      border-left: 4px solid #16527d;
+      padding: 14px 18px;
+      border-radius: 4px;
+      margin-bottom: 22px;
+      font-size: 0.9rem;
+      color: #1e293b;
+    }
+
+    .eval-question-box ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .eval-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .eval-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 16px;
+      background: #fafbfc;
+    }
+
+    .eval-card__label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #18232e;
+      margin-bottom: 10px;
+    }
+
+    .eval-radio-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .eval-radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .eval-radio-item:hover {
+      border-color: #16527d;
+      background: #f0f7ff;
+    }
+
+    .eval-radio-item input[type="radio"] {
+      accent-color: #16527d;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .eval-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #8996a3;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    .eval-textarea {
+      width: 100%;
+      min-height: 96px;
+      padding: 10px 12px;
+      border: 1px solid #8996a3;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      margin-top: 6px;
+      resize: vertical;
+    }
+
+    .eval-slider-wrap {
+      margin-top: 8px;
+    }
+
+    .eval-slider-wrap input[type="range"] {
+      width: 100%;
+      accent-color: #16527d;
+      cursor: pointer;
+    }
+
+    .eval-slider-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #5b6875;
+      margin-top: 4px;
+    }
+
+    .eval-slider-val {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #e6eef4;
+      color: #16527d;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .eval-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      background: #16527d;
+      color: #ffffff;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .eval-btn:hover {
+      background: #0e3e61;
+    }
+
+    .eval-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .eval-alert {
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .eval-alert--error {
+      background: #fef2f2;
+      border: 1px solid #f87171;
+      color: #991b1b;
+    }
+
+    .eval-alert--success {
+      background: #ecfdf5;
+      border: 1px solid #34d399;
+      color: #065f46;
+    }
+
+    .eval-alert--warn {
+      background: #fffbeb;
+      border: 1px solid #fbbf24;
+      color: #92400e;
+    }
+
+    .dashboard-wrapper {
+      display: none;
+      border-bottom: 3px solid #17263c;
+      background: var(--bg);
+    }
+
+    .dashboard-toggle-bar {
+      background: #eef1f3;
+      border-bottom: 1px solid #ccd3d9;
+      padding: 10px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .dashboard-toggle-bar__inner {
+      width: min(100% - clamp(32px, 5vw, 72px), 1380px);
+      margin-inline: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+    }
+
+    .dashboard-toggle-btn {
+      padding: 6px 12px;
+      border: 1px solid #8996a3;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #18232e;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .score-hero {
+      display: inline-block;
+      padding: 14px 24px;
+      background: #e6eef4;
+      border: 1px solid #16527d;
+      border-radius: 6px;
+      margin: 12px 0 18px;
+    }
+
+    .score-hero span {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      font-weight: 700;
+    }
+
+    .score-hero strong {
+      font-size: 2rem;
+      color: #16527d;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TOP EVALUATION HEADER -->
+  <header class="eval-banner">
+    <div class="eval-banner__inner">
+      <div>
+        <p class="eval-banner__title">Instrumen Uji Evaluasi Dashboard Visualisasi Data (Tampilan Baru)</p>
+        <p class="eval-banner__sub">Studi Kasus: Demografi dan Rasio Jenis Kelamin Kota Semarang (BPS 2023)</p>
+      </div>
+      <div class="eval-step-pills" id="step-pills">
+        <span class="eval-pill is-active" data-pill="intro">1. Identitas</span>
+        <span class="eval-pill" data-pill="d1">2. Tugas D1</span>
+        <span class="eval-pill" data-pill="d2">3. Tugas D2</span>
+        <span class="eval-pill" data-pill="feedback">4. Evaluasi</span>
+        <span class="eval-pill" data-pill="done">5. Selesai</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD WRAPPER (SHOWN DURING D1 & D2) -->
+  <div id="dashboard-wrapper" class="dashboard-wrapper">
+    <div class="dashboard-toggle-bar">
+      <div class="dashboard-toggle-bar__inner">
+        <span><strong>Panduan:</strong> Amati grafik pada dashboard di bawah ini, lalu gulir ke bawah untuk menjawab
+          pertanyaan tugas.</span>
+        <div style="display:flex; gap:8px;">
+          <a href="#eval-task-anchor" class="dashboard-toggle-btn" style="text-decoration:none;">↓ Ke Form
+            Pertanyaan</a>
+          <button type="button" class="dashboard-toggle-btn" id="toggle-dash-btn">Sembunyikan Dashboard</button>
+        </div>
+      </div>
+    </div>
+    <div id="dashboard-content">
+      <div class="app-shell" id="top"><a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+        <header class="site-header">
+          <div class="site-header__content">
+            <p class="site-header__kicker">Statistik wilayah · Kota Semarang</p>
+            <h1>Demografi dan rasio jenis kelamin di kota Semarang</h1>
+            <p class="site-header__summary">Perbandingan 16 kecamatan berdasarkan penduduk, pertumbuhan, kepadatan, dan
+              rasio jenis kelamin.</p>
+            <p class="site-header__meta"><strong>Observasi 2023</strong><span aria-hidden="true">/</span>Pertumbuhan
+              rata-rata tahunan 2020–2023<span aria-hidden="true">/</span>BPS Kota Semarang 2024</p>
+          </div>
+          <nav class="site-header__actions" aria-label="Aksi dashboard"><a class="text-action" href="#metodologi">Lihat
+              metodologi</a><button class="button button--primary" type="button">Unduh dataset lengkap</button></nav>
+        </header>
+        <main id="main-content">
+          <section class="overview" aria-labelledby="overview-title">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">01 / Zona atas · Executive scorecards</p>
+                <h2 id="overview-title">Semarang dalam empat angka</h2>
+              </div>
+              <p class="scope-note">Jawaban instan di bawah 3 detik—benchmark resmi kota, tetap saat data disaring.</p>
+            </div>
+            <div class="stat-strip">
+              <article class="stat-item">
+                <p class="stat-item__label">Penduduk kota</p>
+                <p class="stat-item__measure"><strong>1.694,74</strong><span>ribu jiwa</span></p>
+                <p class="stat-item__note">Agregat resmi BPS 2023</p>
+              </article>
+              <article class="stat-item">
+                <p class="stat-item__label">Kepadatan kota</p>
+                <p class="stat-item__measure"><strong>4.534,07</strong><span>jiwa/km²</span></p>
+                <p class="stat-item__note">Acuan 16 kecamatan</p>
+              </article>
+              <article class="stat-item">
+                <p class="stat-item__label">Pertumbuhan</p>
+                <p class="stat-item__measure"><strong>0,90%</strong><span>per tahun</span></p>
+                <p class="stat-item__note">Rata-rata 2020–2023</p>
+              </article>
+              <article class="stat-item">
+                <p class="stat-item__label">Rasio jenis kelamin</p>
+                <p class="stat-item__measure"><strong>97,91</strong><span>L / 100 P</span></p>
+                <p class="stat-item__note">Agregat kota 2023</p>
+              </article>
+            </div>
+            <div class="insight-summary" aria-label="Temuan terverifikasi seluruh kota"><span>Temuan utama</span>
+              <p><strong>1.</strong> 2 kecamatan memiliki pangsa penduduk di atas 10%</p>
+              <p><strong>2.</strong> Mijen memiliki pertumbuhan tertinggi, 3,93%</p>
+              <p><strong>3.</strong> Tembalang dan Genuk berada pada kelompok A</p>
+            </div>
+          </section>
+          <section class="filter-bar" aria-label="Kontrol eksplorasi dashboard">
+            <div class="field field--search"><span>Cari &amp; sorot kecamatan</span>
+              <div class="search-control"><input list="district-suggestions" aria-label="Cari &amp; sorot kecamatan"
+                  placeholder="Contoh: Semarang Timur" type="search" value=""></div><datalist id="district-suggestions">
+                <option value="Mijen"></option>
+                <option value="Gunungpati"></option>
+                <option value="Banyumanik"></option>
+                <option value="Gajah Mungkur"></option>
+                <option value="Semarang Selatan"></option>
+                <option value="Candisari"></option>
+                <option value="Tembalang"></option>
+                <option value="Pedurungan"></option>
+                <option value="Genuk"></option>
+                <option value="Gayamsari"></option>
+                <option value="Semarang Timur"></option>
+                <option value="Semarang Utara"></option>
+                <option value="Semarang Tengah"></option>
+                <option value="Semarang Barat"></option>
+                <option value="Tugu"></option>
+                <option value="Ngaliyan"></option>
+              </datalist><small>Pencarian menyorot hasil; kecamatan lain tetap terlihat pada grafik.</small>
+            </div><label class="field"><span>Filter kelompok</span><select>
+                <option value="ALL">Semua kelompok (16 kecamatan)</option>
+                <option value="A">A · Padat &amp; tumbuh cepat (&gt; acuan kota)</option>
+                <option value="B">B · Padat tinggi (&gt; acuan), tumbuh lambat</option>
+                <option value="C">C · Kepadatan rendah, tumbuh cepat (&gt; acuan)</option>
+                <option value="D">D · Kepadatan &amp; pertumbuhan di bawah acuan</option>
+              </select></label>
+            <div class="filter-bar__status" aria-live="polite" aria-atomic="true"><strong>16 dari
+                16</strong><span>kecamatan ditampilkan</span></div><button class="text-button" type="button"
+              aria-label="Reset">Reset tampilan</button>
+          </section>
+          <section class="dashboard-zone" aria-labelledby="zone-two-title">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">02 / Zona tengah · Analisis utama</p>
+                <h2 id="zone-two-title">Pola kepadatan dan pertumbuhan</h2>
+              </div>
+              <p class="section-heading__note">Scatterplot dan ranked bar menjadi analisis utama; klik elemen data untuk
+                menyorot.</p>
+            </div>
+            <div class="analysis-grid analysis-grid--main">
+              <section class="chart-card quadrant-card" aria-labelledby="quadrant-title">
+                <header class="chart-card__header">
+                  <div>
+                    <p class="chart-index">CBQ 5 · Indikator: Multidimensi (2 Variabel)</p>
+                    <h2 id="quadrant-title">Kuadran Kepadatan vs. Pertumbuhan (Multidimensi)</h2>
+                    <p class="chart-card__description">Memetakan dua variabel sekaligus: posisi X (kepadatan) dan posisi
+                      Y (pertumbuhan) terhadap garis acuan Kota Semarang.</p>
+                  </div>
+                </header>
+                <div class="quadrant-chips" aria-label="Filter kelompok kepadatan dan pertumbuhan"><button type="button"
+                    class="quadrant-chip quadrant-chip--A " aria-pressed="false"><strong>A</strong><span>2
+                      kecamatan</span></button><button type="button" class="quadrant-chip quadrant-chip--B "
+                    aria-pressed="false"><strong>B</strong><span>10 kecamatan</span></button><button type="button"
+                    class="quadrant-chip quadrant-chip--C " aria-pressed="false"><strong>C</strong><span>4
+                      kecamatan</span></button><button type="button" class="quadrant-chip quadrant-chip--D "
+                    aria-pressed="false"><strong>D</strong><span>0 kecamatan</span></button></div>
+                <p class="chart-reference chart-reference--split"><span><i class="reference-line"></i>Kepadatan kota
+                    4.534,07</span><span><i class="reference-line"></i>Pertumbuhan kota 0,90%</span></p>
+                <div class="chart chart--scatter" role="img"
+                  aria-label="Scatterplot kepadatan pada sumbu X dan pertumbuhan pada sumbu Y untuk 16 kecamatan. Tembalang dan Genuk berada dalam kelompok A."
+                  tabindex="0" _echarts_instance_="ec_1795927136919" style="position: relative;">
+                  <div style="position: relative; overflow: hidden; width: 784px; height: 600px; cursor: default;"><svg
+                      xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
+                      baseProfile="full" width="784" height="600"
+                      style="position: absolute; left: 0px; top: 0px; user-select: none;">
+                      <rect width="784" height="600" x="0" y="0" fill="none"></rect>
+                      <g>
+                        <path d="M76 538.5L758 538.5" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M76 415.5L758 415.5" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M76 293.5L758 293.5" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M76 171.5L758 171.5" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M76 48.5L758 48.5" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M76 24.5L758 24.5" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M76.5 24L76.5 538" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M233.5 24L233.5 538" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M391.5 24L391.5 538" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M548.5 24L548.5 538" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M705.5 24L705.5 538" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M758.5 24L758.5 538" fill="none" stroke="#d7e0e9"></path><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="-6"
+                          transform="matrix(0,-1,1,0,22,281)" fill="#4b5d71"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Pertumbuhan
+                          (%/tahun)</text>
+                        <path d="M76.5 538L76.5 24" fill="none" stroke="#54555a" stroke-linecap="round"></path><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(417 580)" fill="#4b5d71"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Kepadatan
+                          (jiwa/km²)</text>
+                        <path d="M76 538.5L758 538.5" fill="none" stroke="#54555a" stroke-linecap="round"></path>
+                        <path d="M76 538.5L71 538.5" fill="none" stroke="#54555a"></path>
+                        <path d="M76 415.5L71 415.5" fill="none" stroke="#54555a"></path>
+                        <path d="M76 293.5L71 293.5" fill="none" stroke="#54555a"></path>
+                        <path d="M76 171.5L71 171.5" fill="none" stroke="#54555a"></path>
+                        <path d="M76 48.5L71 48.5" fill="none" stroke="#54555a"></path>
+                        <path d="M76 24.5L71 24.5" fill="none" stroke="#54555a"></path>
+                        <path d="M76.5 538L76.5 543" fill="none" stroke="#54555a"></path>
+                        <path d="M233.5 538L233.5 543" fill="none" stroke="#54555a"></path>
+                        <path d="M391.5 538L391.5 543" fill="none" stroke="#54555a"></path>
+                        <path d="M548.5 538L548.5 543" fill="none" stroke="#54555a"></path>
+                        <path d="M705.5 538L705.5 543" fill="none" stroke="#54555a"></path>
+                        <path d="M758.5 538L758.5 543" fill="none" stroke="#54555a"></path><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(68 538)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">0%</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(68 415.619)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">1%</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(68 293.2381)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">2%</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(68 170.8571)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">3%</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(68 48.4762)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">4%</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(68 24)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">4,2%</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(76 546)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">0</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(233.3846 546)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">3&nbsp;rb</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(390.7692 546)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">6&nbsp;rb</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(548.1538 546)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">9&nbsp;rb</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(705.5385 546)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">12&nbsp;rb</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(758 546)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">13&nbsp;rb</text>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,159.4847,57.0429)"
+                          fill="#147268" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,166.706,415.619)"
+                          fill="#147268" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,328.9973,495.1667)"
+                          fill="#315f91" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,392.3814,528.2095)"
+                          fill="#315f91" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,624.5761,526.9857)"
+                          fill="#315f91" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,696.0996,528.2095)"
+                          fill="#315f91" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,340.3212,326.281)"
+                          fill="#a5531c" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,564.4049,460.9)" fill="#315f91"
+                          fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882" stroke-opacity="0.8">
+                        </path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,343.5129,214.9143)"
+                          fill="#a5531c" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,669.8615,528.2095)"
+                          fill="#315f91" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,719.2645,525.7619)"
+                          fill="rgb(49,95,145)" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,618.851,526.9857)"
+                          fill="#315f91" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,635.8753,525.7619)"
+                          fill="#315f91" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,437.3976,524.5381)"
+                          fill="#315f91" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,139.0373,407.0524)"
+                          fill="#147268" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path>
+                        <path d="M1 0A1 1 0 1 1 1 -0.0001" transform="matrix(8.5,0,0,8.5,253.5603,420.5143)"
+                          fill="#147268" fill-opacity="0.8" stroke="#fff" stroke-width="0.23529411764705882"
+                          stroke-opacity="0.8"></path><text dominant-baseline="central" text-anchor="start"
+                          transform="translate(175.9847 57.0429)" fill="#17263c" fill-opacity="0.8"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 600;">Mijen</text><text
+                          dominant-baseline="central" text-anchor="middle" y="-6"
+                          transform="translate(340.3212 309.781)" fill="#17263c" fill-opacity="0.8"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 600;">Tembalang</text><text
+                          dominant-baseline="central" text-anchor="start" transform="translate(360.0129 214.9143)"
+                          fill="#17263c" fill-opacity="0.8"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 600;">Genuk</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="-6"
+                          transform="translate(719.2645 509.2619)" fill="#17263c" fill-opacity="0.8"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 600;">Semarang
+                          Timur</text>
+                        <path d="M314 538L314 24" fill="none" stroke="#566779" stroke-width="2" stroke-dasharray="8,4">
+                        </path>
+                        <path d="M76 428L758 428" fill="none" stroke="#566779" stroke-width="2" stroke-dasharray="8,4">
+                        </path>
+                        <path
+                          d="M-170.1167 -17L-3 -17A3 3 0 0 1 0 -14L0 -3A3 3 0 0 1 -3 0L-170.1167 0A3 3 0 0 1 -173.1167 -3L-173.1167 -14A3 3 0 0 1 -170.1167 -17Z"
+                          transform="matrix(0,-1,1,0,308.8643,29)" fill="rgb(238,241,243)" fill-opacity="0.92"></path>
+                        <text dominant-baseline="central" text-anchor="end" xml:space="preserve" x="-6" y="-8.5"
+                          transform="matrix(0,-1,1,0,308.8643,29)" fill="#18232e"
+                          style="font-size: 11px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 600;">Acuan
+                          Kepadatan Kota: 4.534,07</text>
+                        <path
+                          d="M-173.0225 -17L-3 -17A3 3 0 0 1 0 -14L0 -3A3 3 0 0 1 -3 0L-173.0225 0A3 3 0 0 1 -176.0225 -3L-176.0225 -14A3 3 0 0 1 -173.0225 -17Z"
+                          transform="translate(753 422.8571)" fill="rgb(238,241,243)" fill-opacity="0.92"></path><text
+                          dominant-baseline="central" text-anchor="end" xml:space="preserve" x="-6" y="-8.5"
+                          transform="translate(753 422.8571)" fill="#18232e"
+                          style="font-size: 11px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 600;">Acuan
+                          Pertumbuhan Kota: 0,90%</text>
+                        <path d="M-23.9784 -25l47.9569 0l0 50l-47.9569 0Z" transform="translate(760.0216 25)"
+                          fill="none" stroke="#b7b9be" stroke-width="0"></path>
+                        <path
+                          d="M-6.4526 -1.5776L-0.0905 4.2672L6.4784 -1.4483M-6.4784 3.7759L-6.4784 7.5L6.2457 7.5L6.2457 3.7759M-0.1164 4.1638L-0.1164 -7.5"
+                          transform="translate(760.0216 25)" fill="none" stroke="#6578ba"></path>
+                      </g>
+                    </svg></div>
+                  <div class=""
+                    style="position: absolute; display: block; border-style: solid; white-space: nowrap; z-index: 9999999; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); background-color: rgb(255, 255, 255); border-width: 1px; color: rgb(23, 38, 60); font: 13px / 20px system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; padding: 10px; top: 0px; left: 0px; transform: translate3d(260px, 385px, 0px); border-color: rgb(215, 224, 233); box-shadow: rgba(23, 38, 60, 0.12) 0px 6px 18px; border-radius: 4px; pointer-events: none; visibility: hidden; opacity: 0;">
+                    Semarang Timur<br>Kepadatan: <strong>12.261,64 jiwa/km²</strong><br>Pertumbuhan: <strong>0,10% per
+                      tahun</strong><br>Kelompok B: Kepadatan di atas acuan; pertumbuhan tidak di atas acuan<br>Data
+                    2023 · pertumbuhan 2020–2023</div>
+                </div>
+                <div class="quadrant-legend"><span><i class="legend-dot legend-dot--A"></i> <strong>A</strong> Kepadatan
+                    dan pertumbuhan di atas acuan</span><span><i class="legend-dot legend-dot--B"></i>
+                    <strong>B</strong> Kepadatan di atas acuan; pertumbuhan tidak di atas acuan</span><span><i
+                      class="legend-dot legend-dot--C"></i> <strong>C</strong> Kepadatan tidak di atas acuan;
+                    pertumbuhan di atas acuan</span><span><i class="legend-dot legend-dot--D"></i> <strong>D</strong>
+                    Keduanya tidak di atas acuan</span></div>
+              </section>
+              <section class="chart-card " aria-labelledby="density-title">
+                <header class="chart-card__header">
+                  <div>
+                    <p class="chart-index">CBQ 3 · Indikator: Kepadatan (1 Variabel)</p>
+                    <h2 id="density-title">Peringkat Kepadatan Penduduk (Univariat)</h2>
+                    <p class="chart-card__description">Membandingkan satu variabel (kepadatan jiwa/km²) antar 16
+                      kecamatan terhadap garis acuan Kota Semarang.</p>
+                  </div>
+                </header>
+                <p class="chart-reference"><span aria-hidden="true" class="reference-line"></span>Acuan kota 4.534,07
+                  jiwa/km²</p>
+                <div class="chart-facts" aria-label="Ringkasan kepadatan seluruh kota"><span><strong>Tertinggi</strong>
+                    Semarang Timur · 12.261,64</span><span><strong>Terendah</strong> Tugu ·
+                    1.201,59</span><span><strong>12</strong> kecamatan di atas acuan</span></div>
+                <div class="chart chart--tall" role="img"
+                  aria-label="Grafik batang kepadatan 16 kecamatan. Semarang Timur tertinggi dan Tugu terendah. Acuan kota 4.534,07 jiwa per kilometer persegi."
+                  tabindex="0" _echarts_instance_="ec_1795927136920" style="position: relative;">
+                  <div style="position: relative; overflow: hidden; width: 560px; height: 570px; cursor: default;"><svg
+                      xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
+                      baseProfile="full" width="560" height="570"
+                      style="position: absolute; left: 0px; top: 0px; user-select: none;">
+                      <rect width="560" height="570" x="0" y="0" fill="none"></rect>
+                      <g>
+                        <path d="M146.5 18L146.5 519" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M223.5 18L223.5 519" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M299.5 18L299.5 519" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M376.5 18L376.5 519" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M453.5 18L453.5 519" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M530.5 18L530.5 519" fill="none" stroke="#d7e0e9"></path><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(338 553)"
+                          fill="#4b5d71"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">jiwa/km²</text><text
+                          dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(138 33.6563)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Timur</text><text dominant-baseline="central" text-anchor="end"
+                          transform="translate(138 64.9688)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Candisari</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(138 96.2813)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gayamsari</text><text
+                          dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(138 127.5938)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Tengah</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(138 158.9063)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Selatan</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(138 190.2188)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Utara</text><text dominant-baseline="central" text-anchor="end"
+                          transform="translate(138 221.5313)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Pedurungan</text><text
+                          dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(138 252.8438)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Barat</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(138 284.1563)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gajah
+                          Mungkur</text><text dominant-baseline="central" text-anchor="end"
+                          transform="translate(138 315.4688)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Genuk</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(138 346.7813)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Tembalang</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(138 378.0938)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Banyumanik</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(138 409.4063)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Ngaliyan</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(138 440.7188)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gunungpati</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(138 472.0313)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Mijen</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(138 503.3438)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Tugu</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(146 527)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">0</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(222.8 527)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">3&nbsp;rb</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(299.6 527)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">6&nbsp;rb</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(376.4 527)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">9&nbsp;rb</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(453.2 527)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">12&nbsp;rb</text><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(530 527)" fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">15&nbsp;rb</text>
+                        <path d="M147 24.6563l311.898 0l0 18l-311.898 0Z" fill="#245e98" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M147 55.9688l300.594 0l0 18l-300.594 0Z" fill="#245e98" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M147 87.2813l287.7905 0l0 18l-287.7905 0Z" fill="#245e98" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 118.5938l271.206 0l0 18l-271.206 0Z" fill="#245e98" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 149.9063l265.6923 0l0 18l-265.6923 0Z" fill="rgb(36,94,152)" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 181.2188l262.8986 0l0 18l-262.8986 0Z" fill="rgb(36,94,152)" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 212.5313l236.3301 0l0 18l-236.3301 0Z" fill="rgb(36,94,152)" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 243.8438l174.3535 0l0 18l-174.3535 0Z" fill="rgb(36,94,152)" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 275.1563l152.3867 0l0 18l-152.3867 0Z" fill="rgb(36,94,152)" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 306.4688l128.54 0l0 18l-128.54 0Z" fill="#245e98" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M147 337.7813l126.9825 0l0 18l-126.9825 0Z" fill="#245e98" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 369.0938l121.4568 0l0 18l-121.4568 0Z" fill="#245e98" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 400.4063l84.6452 0l0 18l-84.6452 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 431.7188l42.2624 0l0 18l-42.2624 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 463.0313l38.7386 0l0 18l-38.7386 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M147 494.3438l28.7607 0l0 18l-28.7607 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M262 18L262 519" fill="none" stroke="#566779" stroke-width="2" stroke-dasharray="8,4">
+                        </path>
+                        <path
+                          d="M-161.0288 -17L-3 -17A3 3 0 0 1 0 -14L0 -3A3 3 0 0 1 -3 0L-161.0288 0A3 3 0 0 1 -164.0288 -3L-164.0288 -14A3 3 0 0 1 -161.0288 -17Z"
+                          transform="matrix(0,1,-1,0,267.0722,514)" fill="rgb(238,241,243)" fill-opacity="0.92"></path>
+                        <text dominant-baseline="central" text-anchor="end" xml:space="preserve" x="-6" y="-8.5"
+                          transform="matrix(0,1,-1,0,267.0722,514)" fill="#18232e"
+                          style="font-size: 11px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 600;">Acuan
+                          Kota: 4.534,07 jiwa/km²</text>
+                        <path d="M-23.9784 -25l47.9569 0l0 50l-47.9569 0Z" transform="translate(536.0216 25)"
+                          fill="none" stroke="#b7b9be" stroke-width="0"></path>
+                        <path
+                          d="M-6.4526 -1.5776L-0.0905 4.2672L6.4784 -1.4483M-6.4784 3.7759L-6.4784 7.5L6.2457 7.5L6.2457 3.7759M-0.1164 4.1638L-0.1164 -7.5"
+                          transform="translate(536.0216 25)" fill="none" stroke="#6578ba"></path>
+                      </g>
+                    </svg></div>
+                  <div class=""
+                    style="position: absolute; display: block; border-style: solid; white-space: nowrap; z-index: 9999999; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); background-color: rgb(255, 255, 255); border-width: 1px; color: rgb(23, 38, 60); font: 13px / 20px system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; padding: 10px; top: 0px; left: 0px; transform: translate3d(184px, 300px, 0px); border-color: rgb(215, 224, 233); box-shadow: rgba(23, 38, 60, 0.12) 0px 6px 18px; border-radius: 4px; pointer-events: none; visibility: hidden; opacity: 0;">
+                    Gajah Mungkur<br>Kepadatan: <strong>6.030,73 jiwa/km²</strong><br>Selisih acuan: +1.496,66
+                    jiwa/km²<br>Data 2023</div>
+                </div>
+                <p class="chart-footnote">Peta tidak ditampilkan karena dataset tidak menyediakan geometri kecamatan
+                  tervalidasi.</p>
+              </section>
+            </div>
+          </section>
+          <section class="dashboard-zone" aria-labelledby="zone-three-title">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">03 / Zona bawah &amp; samping · Rincian dan komparasi</p>
+                <h2 id="zone-three-title">Bandingkan seluruh indikator</h2>
+              </div>
+              <p class="section-heading__note">Panjang dan posisi adalah encoding utama; warna hanya memperkuat
+                kategori.</p>
+            </div>
+            <aside class="detail-panel detail-panel--empty" aria-label="Detail kecamatan">
+              <div class="detail-panel__prompt"><span aria-hidden="true">↗</span>
+                <div>
+                  <h3>Pilih satu kecamatan</h3>
+                  <p>Klik titik, batang, atau nama kecamatan pada tabel untuk membandingkan nilainya dengan Kota
+                    Semarang.</p>
+                </div>
+              </div>
+            </aside>
+            <div class="analysis-grid analysis-grid--split">
+              <section class="chart-card " aria-labelledby="comparison-title">
+                <header class="chart-card__header">
+                  <div>
+                    <p class="chart-index">CBQ 1 · Indikator: Pangsa Penduduk</p>
+                    <h2 id="comparison-title">Pangsa penduduk</h2>
+                    <p class="chart-card__description">Ranking 16 kecamatan menurut pangsa penduduk.</p>
+                  </div>
+                  <div class="chart-card__actions">
+                    <div class="sort-control" aria-label="Urutan grafik"><button type="button"
+                        aria-pressed="true">Tertinggi</button><button type="button"
+                        aria-pressed="false">Terendah</button></div>
+                  </div>
+                </header>
+                <div class="metric-tabs" role="group" aria-label="Pilih metrik perbandingan"><button type="button"
+                    aria-pressed="true">Pangsa penduduk</button><button type="button"
+                    aria-pressed="false">Pertumbuhan</button><button type="button"
+                    aria-pressed="false">Kepadatan</button></div>
+                <p class="chart-reference"><span aria-hidden="true" class="reference-line"></span>Ambang eksploratif 10%
+                </p>
+                <div class="chart chart--tall" role="img"
+                  aria-label="Grafik batang pangsa penduduk untuk 16 kecamatan, diurutkan dari nilai tertinggi. Ambang eksploratif 10%."
+                  tabindex="0" _echarts_instance_="ec_1795927136921" style="position: relative;">
+                  <div style="position: relative; overflow: hidden; width: 672px; height: 570px; cursor: default;"><svg
+                      xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
+                      baseProfile="full" width="672" height="570"
+                      style="position: absolute; left: 0px; top: 0px; user-select: none;">
+                      <rect width="672" height="570" x="0" y="0" fill="none"></rect>
+                      <g>
+                        <path d="M142.5 20L142.5 517" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M267.5 20L267.5 517" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M393.5 20L393.5 517" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M518.5 20L518.5 517" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M644.5 20L644.5 517" fill="none" stroke="#d7e0e9"></path><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(393 553)"
+                          fill="#4b5d71"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">%</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(134 35.5313)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Tembalang</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(134 66.5938)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Pedurungan</text><text
+                          dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(134 97.6563)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Barat</text><text dominant-baseline="central" text-anchor="end"
+                          transform="translate(134 128.7188)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Ngaliyan</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(134 159.7813)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Banyumanik</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(134 190.8438)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Genuk</text><text
+                          dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(134 221.9063)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Utara</text><text dominant-baseline="central" text-anchor="end"
+                          transform="translate(134 252.9688)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gunungpati</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(134 284.0313)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Mijen</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(134 315.0938)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Candisari</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(134 346.1563)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gayamsari</text><text
+                          dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(134 377.2188)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Timur</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(134 408.2813)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Selatan</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(134 439.3438)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gajah
+                          Mungkur</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(134 470.4063)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Tengah</text><text dominant-baseline="central" text-anchor="end"
+                          transform="translate(134 501.4688)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Tugu</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(142 525)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">0%</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(267.5 525)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">3%</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(393 525)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">6%</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(518.5 525)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">9%</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(644 525)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">12%</text>
+                        <path d="M143 26.5313l488.705 0l0 18l-488.705 0Z" fill="#245e98" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M143 57.5938l483.2667 0l0 18l-483.2667 0Z" fill="#245e98" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 88.6563l366.5517 0l0 18l-366.5517 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 119.7188l357.3483 0l0 18l-357.3483 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 150.7813l351.91 0l0 18l-351.91 0Z" fill="#9babbc" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M143 181.8438l325.1367 0l0 18l-325.1367 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 212.9063l289.16 0l0 18l-289.16 0Z" fill="#9babbc" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M143 243.9688l246.49 0l0 18l-246.49 0Z" fill="#9babbc" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M143 275.0313l220.135 0l0 18l-220.135 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 306.0938l184.5767 0l0 18l-184.5767 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 337.1563l171.6083 0l0 18l-171.6083 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 368.2188l161.9867 0l0 18l-161.9867 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 399.2813l151.5283 0l0 18l-151.5283 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 430.3438l136.8867 0l0 18l-136.8867 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 461.4063l134.3767 0l0 18l-134.3767 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M143 492.4688l81.2483 0l0 18l-81.2483 0Z" fill="#9babbc" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M561 20L561 517" fill="none" stroke="#566779" stroke-width="2" stroke-dasharray="8,4">
+                        </path>
+                        <path
+                          d="M-133.0669 -17L-3 -17A3 3 0 0 1 0 -14L0 -3A3 3 0 0 1 -3 0L-133.0669 0A3 3 0 0 1 -136.0669 -3L-136.0669 -14A3 3 0 0 1 -133.0669 -17Z"
+                          transform="matrix(0,1,-1,0,565.3333,512)" fill="rgb(238,241,243)" fill-opacity="0.92"></path>
+                        <text dominant-baseline="central" text-anchor="end" xml:space="preserve" x="-6" y="-8.5"
+                          transform="matrix(0,1,-1,0,565.3333,512)" fill="#18232e"
+                          style="font-size: 11px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 600;">Ambang
+                          Eksploratif: 10%</text>
+                        <path d="M-23.9784 -25l47.9569 0l0 50l-47.9569 0Z" transform="translate(648.0216 25)"
+                          fill="none" stroke="#b7b9be" stroke-width="0"></path>
+                        <path
+                          d="M-6.4526 -1.5776L-0.0905 4.2672L6.4784 -1.4483M-6.4784 3.7759L-6.4784 7.5L6.2457 7.5L6.2457 3.7759M-0.1164 4.1638L-0.1164 -7.5"
+                          transform="translate(648.0216 25)" fill="none" stroke="#6578ba"></path>
+                      </g>
+                    </svg></div>
+                  <div class=""></div>
+                </div>
+              </section>
+              <section class="chart-card " aria-labelledby="sex-ratio-title">
+                <header class="chart-card__header">
+                  <div>
+                    <p class="chart-index">CBQ 4 · Arah dan besar deviasi</p>
+                    <h2 id="sex-ratio-title">Deviasi rasio jenis kelamin</h2>
+                    <p class="chart-card__description">Selisih rasio terhadap baseline 100 (nilai negatif = penduduk
+                      perempuan lebih banyak; nilai positif = penduduk laki-laki lebih banyak).</p>
+                  </div>
+                </header>
+                <p class="chart-reference"><span aria-hidden="true"
+                    class="reference-line reference-line--solid"></span>Baseline 0 ekuivalen dengan rasio 100</p>
+                <div class="chart chart--tall" role="img"
+                  aria-label="Grafik divergen rasio jenis kelamin terhadap titik 100. Semarang Tengah memiliki deviasi absolut terbesar, yaitu minus 8,12."
+                  tabindex="0" _echarts_instance_="ec_1795927136922" style="position: relative;">
+                  <div style="position: relative; overflow: hidden; width: 672px; height: 570px; cursor: pointer;"><svg
+                      xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"
+                      baseProfile="full" width="672" height="570"
+                      style="position: absolute; left: 0px; top: 0px; user-select: none;">
+                      <rect width="672" height="570" x="0" y="0" fill="none"></rect>
+                      <g>
+                        <path d="M152.5 20L152.5 506" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M231.5 20L231.5 506" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M311.5 20L311.5 506" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M391.5 20L391.5 506" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M470.5 20L470.5 506" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M550.5 20L550.5 506" fill="none" stroke="#d7e0e9"></path>
+                        <path d="M630.5 20L630.5 506" fill="none" stroke="#d7e0e9"></path><text
+                          dominant-baseline="central" text-anchor="middle" xml:space="preserve" y="6"
+                          transform="translate(391 546)" fill="#4b5d71"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Deviasi
+                          dari rasio 100</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(144 35.1875)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Tengah</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(144 65.5625)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Timur</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(144 95.9375)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Selatan</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(144 126.3125)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gajah
+                          Mungkur</text><text dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(144 156.6875)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Barat</text><text dominant-baseline="central" text-anchor="end"
+                          transform="translate(144 187.0625)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Banyumanik</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(144 217.4375)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Candisari</text><text
+                          dominant-baseline="central" text-anchor="end" xml:space="preserve"
+                          transform="translate(144 247.8125)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Semarang
+                          Utara</text><text dominant-baseline="central" text-anchor="end"
+                          transform="translate(144 278.1875)" fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Pedurungan</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(144 308.5625)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Genuk</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(144 338.9375)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Tembalang</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(144 369.3125)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gayamsari</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(144 399.6875)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Ngaliyan</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(144 430.0625)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Mijen</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(144 460.4375)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Gunungpati</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(144 490.8125)"
+                          fill="#17263c"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">Tugu</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(152 514)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">-9</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(231.6667 514)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">-6</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(311.3333 514)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">-3</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(391 514)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">0</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(470.6667 514)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">+3</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(550.3333 514)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">+6</text><text
+                          dominant-baseline="central" text-anchor="middle" y="6" transform="translate(630 514)"
+                          fill="#54555a"
+                          style="font-size: 12px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif;">+9</text>
+                        <path d="M390 26.1875l-213.6311 0l0 18l213.6311 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 56.5625l-149.8978 0l0 18l149.8978 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 86.9375l-143.2589 0l0 18l143.2589 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 117.3125l-103.9567 0l0 18l103.9567 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 147.6875l-92.5378 0l0 18l92.5378 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 178.0625l-73.9489 0l0 18l73.9489 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 208.4375l-68.1067 0l0 18l68.1067 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 238.8125l-64.6544 0l0 18l64.6544 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 269.1875l-56.6878 0l0 18l56.6878 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M392 299.5625l55.6256 0l0 18l-55.6256 0Z" fill="rgb(20,114,104)" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 329.9375l-29.8667 0l0 18l29.8667 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 360.3125l-29.07 0l0 18l29.07 0Z" fill="#315f91" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M390 390.6875l-22.9622 0l0 18l22.9622 0Z" fill="#315f91" stroke="none"
+                          stroke-width="2"></path>
+                        <path d="M390 421.0625l-9.4189 0l0 18l9.4189 0Z" fill="#315f91" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M390 451.4375l-4.9044 0l0 18l4.9044 0Z" fill="#315f91" stroke="none" stroke-width="2">
+                        </path>
+                        <path d="M392 481.8125l0.6556 0l0 18l-0.6556 0Z" fill="#147268" stroke="none" stroke-width="2">
+                        </path><text dominant-baseline="central" text-anchor="start"
+                          transform="translate(180.3689 35.1875)" fill="#fff"
+                          style="font-size: 10px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 700;">91,88</text><text
+                          dominant-baseline="central" text-anchor="end" transform="translate(443.6256 308.5625)"
+                          fill="#fff"
+                          style="font-size: 10px; font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; font-weight: 700;">102,17</text>
+                        <path d="M391 20L391 506" fill="none" stroke="#566779" stroke-width="2" stroke-dasharray="8,4">
+                        </path>
+                        <path d="M-23.9784 -25l47.9569 0l0 50l-47.9569 0Z" transform="translate(648.0216 25)"
+                          fill="none" stroke="#b7b9be" stroke-width="0"></path>
+                        <path
+                          d="M-6.4526 -1.5776L-0.0905 4.2672L6.4784 -1.4483M-6.4784 3.7759L-6.4784 7.5L6.2457 7.5L6.2457 3.7759M-0.1164 4.1638L-0.1164 -7.5"
+                          transform="translate(648.0216 25)" fill="none" stroke="#6578ba"></path>
+                      </g>
+                    </svg></div>
+                  <div class=""
+                    style="position: absolute; display: block; border-style: solid; white-space: nowrap; z-index: 9999999; transition: opacity 0.2s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.2s cubic-bezier(0.23, 1, 0.32, 1), transform 0.4s cubic-bezier(0.23, 1, 0.32, 1); background-color: rgb(255, 255, 255); border-width: 1px; color: rgb(23, 38, 60); font: 13px / 20px system-ui, -apple-system, &quot;Segoe UI&quot;, sans-serif; padding: 10px; top: 0px; left: 0px; transform: translate3d(130px, 326px, 0px); border-color: rgb(215, 224, 233); box-shadow: rgba(23, 38, 60, 0.12) 0px 6px 18px; border-radius: 4px; pointer-events: none; visibility: hidden; opacity: 0;">
+                    Genuk<br>Rasio: <strong>102,17 laki-laki per 100 perempuan</strong><br>Deviasi: +2,17 dari rasio
+                    100<br>Data 2023</div>
+                </div>
+                <p class="chart-footnote">Rasio menunjukkan jumlah laki-laki per 100 perempuan, bukan persentase
+                  laki-laki atau ukuran langsung ketimpangan sosial.</p>
+              </section>
+            </div>
+            <section class="chart-card table-card" aria-labelledby="table-title">
+              <header class="chart-card__header">
+                <div>
+                  <p class="chart-index">Nilai presisi &amp; alternatif aksesibel</p>
+                  <h2 id="table-title">Tabel 16 kecamatan</h2>
+                  <p class="chart-card__description">Menampilkan 16 dari 16 kecamatan.</p>
+                </div>
+                <div class="chart-card__actions"><button class="button button--secondary" type="button">Ekspor hasil
+                    filter (16)</button></div>
+              </header>
+              <p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh indikator.</p>
+              <div class="table-scroll" tabindex="0" aria-label="Tabel dapat digulir horizontal pada layar kecil">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col" aria-sort="ascending"><button type="button">Kecamatan<span aria-hidden="true">
+                            ↑</span></button></th>
+                      <th scope="col" aria-sort="none"><button type="button">Penduduk (ribu)<span aria-hidden="true">
+                            ↕</span></button></th>
+                      <th scope="col" aria-sort="none"><button type="button">Pangsa (%)<span aria-hidden="true">
+                            ↕</span></button></th>
+                      <th scope="col" aria-sort="none"><button type="button">Pertumbuhan (%/thn)<span
+                            aria-hidden="true"> ↕</span></button></th>
+                      <th scope="col" aria-sort="none"><button type="button">Kepadatan (jiwa/km²)<span
+                            aria-hidden="true"> ↕</span></button></th>
+                      <th scope="col" aria-sort="none"><button type="button">Rasio JK (L/100 P)<span aria-hidden="true">
+                            ↕</span></button></th>
+                      <th scope="col" aria-sort="none"><button type="button">Grup<span aria-hidden="true">
+                            ↕</span></button></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Banyumanik</button></td>
+                      <td data-label="Penduduk (ribu)">143,43</td>
+                      <td data-label="Pangsa (%)">8,46%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,35%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">4.822,53</td>
+                      <td data-label="Rasio JK (L/100 P)">97,14</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Candisari</button></td>
+                      <td data-label="Penduduk (ribu)">75,61</td>
+                      <td data-label="Pangsa (%)">4,46%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,08%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">11.820,08</td>
+                      <td data-label="Rasio JK (L/100 P)">97,36</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Gajah Mungkur</button></td>
+                      <td data-label="Penduduk (ribu)">56,35</td>
+                      <td data-label="Pangsa (%)">3,32%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,08%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">6.030,73</td>
+                      <td data-label="Rasio JK (L/100 P)">96,01</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Gayamsari</button></td>
+                      <td data-label="Penduduk (ribu)">70,41</td>
+                      <td data-label="Pangsa (%)">4,15%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,08%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">11.319,94</td>
+                      <td data-label="Rasio JK (L/100 P)">98,83</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Genuk</button></td>
+                      <td data-label="Penduduk (ribu)">132,47</td>
+                      <td data-label="Pangsa (%)">7,82%</td>
+                      <td data-label="Pertumbuhan (%/thn)">2,64%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">5.099,22</td>
+                      <td data-label="Rasio JK (L/100 P)">102,17</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--A" aria-label="Kelompok A">A</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Gunungpati</button></td>
+                      <td data-label="Penduduk (ribu)">100,75</td>
+                      <td data-label="Pangsa (%)">5,94%</td>
+                      <td data-label="Pertumbuhan (%/thn)">1,00%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">1.729,00</td>
+                      <td data-label="Rasio JK (L/100 P)">99,74</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--C" aria-label="Kelompok C">C</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Mijen</button></td>
+                      <td data-label="Penduduk (ribu)">89,95</td>
+                      <td data-label="Pangsa (%)">5,31%</td>
+                      <td data-label="Pertumbuhan (%/thn)">3,93%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">1.591,35</td>
+                      <td data-label="Rasio JK (L/100 P)">99,57</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--C" aria-label="Kelompok C">C</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Ngaliyan</button></td>
+                      <td data-label="Penduduk (ribu)">145,50</td>
+                      <td data-label="Pangsa (%)">8,59%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,96%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">3.384,58</td>
+                      <td data-label="Rasio JK (L/100 P)">99,06</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--C" aria-label="Kelompok C">C</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Pedurungan</button></td>
+                      <td data-label="Penduduk (ribu)">196,53</td>
+                      <td data-label="Pangsa (%)">11,60%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,63%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">9.309,77</td>
+                      <td data-label="Rasio JK (L/100 P)">97,79</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Semarang Barat</button></td>
+                      <td data-label="Penduduk (ribu)">149,33</td>
+                      <td data-label="Pangsa (%)">8,81%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,11%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">6.888,81</td>
+                      <td data-label="Rasio JK (L/100 P)">96,44</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Semarang Selatan</button></td>
+                      <td data-label="Penduduk (ribu)">62,18</td>
+                      <td data-label="Pangsa (%)">3,67%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,09%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">10.456,73</td>
+                      <td data-label="Rasio JK (L/100 P)">94,53</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Semarang Tengah</button></td>
+                      <td data-label="Penduduk (ribu)">55,21</td>
+                      <td data-label="Pangsa (%)">3,26%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,10%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">10.672,11</td>
+                      <td data-label="Rasio JK (L/100 P)">91,88</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Semarang Timur</button></td>
+                      <td data-label="Penduduk (ribu)">66,48</td>
+                      <td data-label="Pangsa (%)">3,92%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,10%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">12.261,64</td>
+                      <td data-label="Rasio JK (L/100 P)">94,28</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Semarang Utara</button></td>
+                      <td data-label="Penduduk (ribu)">117,89</td>
+                      <td data-label="Pangsa (%)">6,96%</td>
+                      <td data-label="Pertumbuhan (%/thn)">0,09%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">10.347,60</td>
+                      <td data-label="Rasio JK (L/100 P)">97,49</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--B" aria-label="Kelompok B">B</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Tembalang</button></td>
+                      <td data-label="Penduduk (ribu)">198,86</td>
+                      <td data-label="Pangsa (%)">11,73%</td>
+                      <td data-label="Pertumbuhan (%/thn)">1,73%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">5.038,38</td>
+                      <td data-label="Rasio JK (L/100 P)">98,80</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--A" aria-label="Kelompok A">A</span>
+                      </td>
+                    </tr>
+                    <tr class="">
+                      <td data-label="Kecamatan"><button type="button" class="table-row-button"
+                          aria-pressed="false">Tugu</button></td>
+                      <td data-label="Penduduk (ribu)">33,80</td>
+                      <td data-label="Pangsa (%)">1,99%</td>
+                      <td data-label="Pertumbuhan (%/thn)">1,07%</td>
+                      <td data-label="Kepadatan (jiwa/km²)">1.201,59</td>
+                      <td data-label="Rasio JK (L/100 P)">100,10</td>
+                      <td data-label="Grup"><span class="group-badge group-badge--C" aria-label="Kelompok C">C</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+          <section class="methodology visual-guide" id="panduan-visual" aria-labelledby="visual-guide-title">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">04 / Panduan visual · Level 3 Munzner</p>
+                <h2 id="visual-guide-title">Cara membaca visual</h2>
+              </div>
+              <p class="scope-note">Palet warna tetap; posisi, panjang, dan label membawa makna utama.</p>
+            </div>
+            <div class="visual-guide__grid">
+              <figure class="zone-wireframe" aria-labelledby="wireframe-caption">
+                <div class="zone-wireframe__frame">
+                  <div class="zone-wireframe__block zone-wireframe__block--top"><strong>Zona atas · Top
+                      banner</strong><span>Executive scorecards: 4 KPI untuk jawaban instan di bawah 3 detik.</span>
+                  </div>
+                  <div class="zone-wireframe__block zone-wireframe__block--middle"><strong>Zona tengah · Analisis
+                      utama</strong><span>Scatterplot kepadatan × pertumbuhan dan ranked density bar.</span></div>
+                  <div class="zone-wireframe__block zone-wireframe__block--bottom"><strong>Zona bawah/samping ·
+                      Rincian</strong><span>Comparison bar, diverging bar, panel detail, dan tabel.</span></div>
+                </div>
+                <figcaption id="wireframe-caption">Wireframe hierarki visual tiga zona. Kontrol pencarian dan filter
+                  menjembatani overview dengan detail sesuai mantra Shneiderman.</figcaption>
+              </figure>
+              <div class="encoding-rules">
+                <h3>Rules of thumb</h3>
+                <ul>
+                  <li><strong>No unjustified 3D.</strong> Semua idiom dua dimensi; tidak ada kedalaman, sudut, atau
+                    bayangan yang menyandikan nilai.</li>
+                  <li><strong>Eyes beat memory.</strong> KPI berbagi satu strip, bar berbagi sumbu dan urutan, dan nilai
+                    presisi selalu ada di tabel tanpa perlu mengingat tooltip.</li>
+                  <li><strong>Shneiderman's mantra.</strong> Overview first (scorecard dan kepadatan kota), zoom &amp;
+                    filter (pencarian, kelompok A–D, tab metrik), details on demand (panel detail, tooltip, tabel).</li>
+                </ul>
+                <h3>Catatan hue</h3>
+                <p>Rubrik menyebut hue alert merah/kuning/hijau. Hue tersebut tidak dipakai karena data tidak memiliki
+                  ambang bahaya resmi. Di dashboard ini hue adalah kanal identitas—kelompok A–D atau status di
+                  atas/tidak di atas acuan—bukan penilaian baik-buruk.</p>
+                <h3>Justifikasi deviasi</h3>
+                <p>Line chart tidak dipakai karena hanya ada satu periode observasi (2023) dan pertumbuhan sudah berupa
+                  satu angka rata-rata 2020–2023, bukan deret waktu. Choropleth tidak dipakai karena tidak ada geometri
+                  kecamatan tervalidasi. Zona tengah memakai scatterplot multidimensi dan ranked bar agar magnitudo
+                  tetap terbaca dari posisi dan panjang.</p>
+              </div>
+            </div>
+            <p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p>
+            <div class="encoding-table-wrap" role="region" aria-label="Tabel encoding dapat digulir horizontal"
+              tabindex="0">
+              <table class="encoding-table">
+                <caption>Pemetaan KPI ke idiom visual, marks, dan channels.</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">KPI atau pertanyaan</th>
+                    <th scope="col">Idiom visual</th>
+                    <th scope="col">Marks</th>
+                    <th scope="col">Magnitude channel</th>
+                    <th scope="col">Identity channel</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Empat KPI kota</th>
+                    <td>Executive scorecard</td>
+                    <td>Teks dan angka besar</td>
+                    <td>Nilai eksplisit; ukuran tipografi hanya hierarki, bukan data</td>
+                    <td>Label metrik, satuan, dan konteks benchmark</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Pangsa penduduk</th>
+                    <td>Horizontal ranked bar dengan tab metrik</td>
+                    <td>Bar (garis)</td>
+                    <td>Panjang dari nol dan posisi X</td>
+                    <td>Label kecamatan; hue biru/abu hanya status di atas atau tidak di atas acuan</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Pertumbuhan penduduk</th>
+                    <td>Horizontal ranked bar dengan tab metrik</td>
+                    <td>Bar (garis)</td>
+                    <td>Panjang dari nol dan posisi X</td>
+                    <td>Label kecamatan; hue hanya status relatif terhadap 0,90%/tahun</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Kepadatan per kecamatan</th>
+                    <td>Ranked horizontal bar</td>
+                    <td>Bar (garis)</td>
+                    <td>Panjang dari nol dan posisi X</td>
+                    <td>Hue biru/abu menandai di atas atau tidak di atas 4.534,07 jiwa/km²; label kecamatan</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Kepadatan × pertumbuhan</th>
+                    <td>Scatterplot empat kuadran</td>
+                    <td>Titik (point)</td>
+                    <td>Posisi X (kepadatan) dan Y (pertumbuhan), dua kanal kontinu</td>
+                    <td>Hue A–D menyatakan kelompok; label teks untuk kecamatan penting</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Deviasi rasio jenis kelamin</th>
+                    <td>Diverging horizontal bar</td>
+                    <td>Bar (garis)</td>
+                    <td>Posisi bertanda dari nol: arah dan besar deviasi</td>
+                    <td>Hue C/B menyatakan arah deviasi; label nilai rasio</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Detail dan nilai presisi</th>
+                    <td>Panel komparasi dan tabel 16 kecamatan</td>
+                    <td>Teks dan tabel</td>
+                    <td>Kolom dan baris tetap untuk komparasi bersandingan</td>
+                    <td>Label baris dan badge kelompok A–D</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="methodology" id="metodologi" aria-labelledby="methodology-title">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">05 / Catatan pembacaan</p>
+                <h2 id="methodology-title">Metodologi &amp; keterbatasan</h2>
+              </div>
+              <p class="scope-note">Ambang analitis, bukan standar kebijakan resmi.</p>
+            </div>
+            <div class="methodology-grid">
+              <article>
+                <h3>Indikator dan benchmark</h3>
+                <p>Penduduk memakai ribu jiwa, pangsa memakai poin persen, dan kepadatan memakai jiwa/km². Benchmark
+                  kota adalah agregat resmi BPS, bukan rerata sederhana 16 kecamatan.</p>
+              </article>
+              <article>
+                <h3>Rasio jenis kelamin</h3>
+                <p>Rasio menyatakan jumlah laki-laki per 100 perempuan. Titik 100 dipakai sebagai baseline deviasi;
+                  nilai ini bukan persentase laki-laki atau ukuran langsung ketimpangan sosial.</p>
+              </article>
+              <article>
+                <h3>Kelompok A–D</h3>
+                <p>A: kedua indikator di atas acuan; B: hanya kepadatan; C: hanya pertumbuhan; D: keduanya tidak di atas
+                  acuan. Perbandingan memakai <code>&gt;</code>; kategori bersifat deskriptif, bukan prioritas
+                  kebijakan.</p>
+              </article>
+              <article>
+                <h3>Periode dan batas interpretasi</h3>
+                <p>Data bersifat cross-sectional untuk 2023. Pertumbuhan adalah satu statistik rata-rata tahunan
+                  2020–2023, bukan deret waktu. Scatterplot tidak membuktikan sebab-akibat atau membentuk skor risiko.
+                </p>
+              </article>
+              <article>
+                <h3>Ambang eksploratif</h3>
+                <p>Ambang pangsa 10% serta klasifikasi A–D membantu eksplorasi. Keduanya bukan standar pemerintah dan
+                  tidak otomatis menunjukkan masalah atau kebutuhan pembangunan.</p>
+              </article>
+              <article>
+                <h3>Status data spasial</h3>
+                <p>Tidak ada geometri kecamatan tervalidasi, sehingga dashboard memakai ranked density bar. Choropleth
+                  tidak dibuat agar batas atau lokasi administratif tidak menyesatkan.</p>
+              </article>
+            </div>
+            <div class="source-callout">
+              <div><strong>Sumber statistik</strong>
+                <p>BPS Kota Semarang, <em>Kota Semarang Dalam Angka 2024</em>, Tabel 3.1.1; observasi 2023.</p>
+              </div><a href="https://semarangkota.bps.go.id/id/publication/2024/02/28/a1c4e17788918ee0a85fe480/k"
+                target="_blank" rel="noopener noreferrer">Buka publikasi sumber ↗</a>
+            </div>
+          </section>
+        </main>
+        <footer class="site-footer">
+          <p><strong>Data:</strong> 2023 <span>•</span> <strong>Pertumbuhan:</strong> 2020–2023 <span>•</span>
+            <strong>Sumber:</strong> BPS Kota Semarang, Kota Semarang Dalam Angka 2024, Tabel 3.1.1.
+          </p>
+          <p>Disusun untuk analisis dan pendidikan; bukan produk resmi BPS atau Pemerintah Kota Semarang.</p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: IDENTITAS -->
+  <section id="step-intro" class="eval-container">
+    <h2>Selamat Datang di Uji Evaluasi Dashboard</h2>
+    <p class="eval-desc">
+      Anda akan diminta mengamati tampilan baru dashboard interaktif <strong>Demografi Kota Semarang (BPS 2023)</strong>
+      dan menjawab 2 tugas analisis singkat (<strong>D1</strong> dan <strong>D2</strong>). Waktu respons Anda pada
+      setiap tugas akan dicatat secara otomatis.
+    </p>
+    <div id="alert-intro" class="eval-alert eval-alert--error">Harap isi Nama Lengkap dan Nomor WhatsApp terlebih
+      dahulu.</div>
+    <div class="eval-grid">
+      <div>
+        <label class="eval-card__label" for="input-nama">Nama Lengkap *</label>
+        <input type="text" id="input-nama" class="eval-input" placeholder="Masukkan nama lengkap Anda" required />
+      </div>
+      <div>
+        <label class="eval-card__label" for="input-wa">Nomor WhatsApp *</label>
+        <input type="tel" id="input-wa" class="eval-input" placeholder="08xxxxxxxxxx" required />
+      </div>
+    </div>
+    <button type="button" class="eval-btn" id="btn-start">Mulai Uji Dashboard →</button>
+  </section>
+
+  <!-- STEP 2: TUGAS D1 -->
+  <section id="step-d1" class="eval-container hidden">
+    <div id="eval-task-anchor"></div>
+    <h2>Tugas 1 (D1) — Analisis Kepadatan Spasial</h2>
+    <div class="eval-question-box">
+      <strong>Pertanyaan D1:</strong><br />
+      Berdasarkan dashboard di atas, temukan grafik peringkat yang membandingkan <strong>satu variabel kepadatan
+        penduduk (jiwa/km²)</strong> antar 16 kecamatan terhadap garis acuan Kota Semarang
+      (<code>4.534,07 jiwa/km²</code>).
+      <ol>
+        <li><strong>Indikator utama</strong> apa yang dianalisis pada grafik tersebut?</li>
+        <li><strong>Kode CBQ</strong> berapa yang tertera pada badge grafik tersebut?</li>
+      </ol>
+    </div>
+
+    <div id="alert-d1" class="eval-alert eval-alert--error">Silakan pilih jawaban untuk Indikator dan Kode CBQ terlebih
+      dahulu.</div>
+
+    <div class="eval-grid">
+      <div class="eval-card">
+        <span class="eval-card__label">1. Pilih Indikator (D1):</span>
+        <div class="eval-radio-group" id="d1-ind-group">
+          <label class="eval-radio-item"><input type="radio" name="d1_indikator" value="kepadatan" /> kepadatan</label>
+          <label class="eval-radio-item"><input type="radio" name="d1_indikator" value="multi" /> multi</label>
+          <label class="eval-radio-item"><input type="radio" name="d1_indikator" value="rasio" /> rasio</label>
+          <label class="eval-radio-item"><input type="radio" name="d1_indikator" value="pertumbuhan" />
+            pertumbuhan</label>
+        </div>
+      </div>
+
+      <div class="eval-card">
+        <span class="eval-card__label">2. Pilih Kode CBQ Grafik (D1):</span>
+        <div class="eval-radio-group" id="d1-cbq-group">
+          <label class="eval-radio-item"><input type="radio" name="d1_cbq" value="cbq1" /> cbq1</label>
+          <label class="eval-radio-item"><input type="radio" name="d1_cbq" value="cbq2" /> cbq2</label>
+          <label class="eval-radio-item"><input type="radio" name="d1_cbq" value="cbq3" /> cbq3</label>
+          <label class="eval-radio-item"><input type="radio" name="d1_cbq" value="cbq4" /> cbq4</label>
+          <label class="eval-radio-item"><input type="radio" name="d1_cbq" value="cbq5" /> cbq5</label>
+        </div>
+      </div>
+
+      <div class="eval-card">
+        <label class="eval-card__label" for="d1-yakin">3. Tingkat Keyakinan Jawaban D1:</label>
+        <div class="eval-slider-wrap">
+          <input type="range" id="d1-yakin" min="1" max="5" value="4" />
+          <div class="eval-slider-scale"><span>1 (Sangat Ragu)</span><span>5 (Sangat Yakin)</span></div>
+          <span class="eval-slider-val" id="d1-yakin-val">Skala: 4 / 5</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="eval-btn" id="btn-next-d2">Lanjut ke Tugas 2 (D2) →</button>
+  </section>
+
+  <!-- STEP 3: TUGAS D2 -->
+  <section id="step-d2" class="eval-container hidden">
+    <h2>Tugas 2 (D2) — Analisis Hubungan Dua Variabel</h2>
+    <div class="eval-question-box">
+      <strong>Pertanyaan D2:</strong><br />
+      Perhatikan grafik kuadran yang memetakan <strong>dua variabel sekaligus</strong> (kepadatan penduduk pada sumbu X
+      dan laju pertumbuhan pada sumbu Y) untuk mengelompokkan kecamatan ke dalam Kelompok A–D.
+      <ol>
+        <li><strong>Jenis indikator</strong> apa yang digunakan pada grafik kuadran tersebut?</li>
+        <li><strong>Kode CBQ</strong> berapa yang tertera pada badge grafik kuadran tersebut?</li>
+      </ol>
+    </div>
+
+    <div id="alert-d2" class="eval-alert eval-alert--error">Silakan pilih jawaban untuk Indikator dan Kode CBQ terlebih
+      dahulu.</div>
+
+    <div class="eval-grid">
+      <div class="eval-card">
+        <span class="eval-card__label">1. Pilih Indikator (D2):</span>
+        <div class="eval-radio-group" id="d2-ind-group">
+          <label class="eval-radio-item"><input type="radio" name="d2_indikator" value="kepadatan" /> kepadatan</label>
+          <label class="eval-radio-item"><input type="radio" name="d2_indikator" value="multi" /> multi</label>
+          <label class="eval-radio-item"><input type="radio" name="d2_indikator" value="rasio" /> rasio</label>
+          <label class="eval-radio-item"><input type="radio" name="d2_indikator" value="pertumbuhan" />
+            pertumbuhan</label>
+        </div>
+      </div>
+
+      <div class="eval-card">
+        <span class="eval-card__label">2. Pilih Kode CBQ Grafik (D2):</span>
+        <div class="eval-radio-group" id="d2-cbq-group">
+          <label class="eval-radio-item"><input type="radio" name="d2_cbq" value="cbq1" /> cbq1</label>
+          <label class="eval-radio-item"><input type="radio" name="d2_cbq" value="cbq2" /> cbq2</label>
+          <label class="eval-radio-item"><input type="radio" name="d2_cbq" value="cbq3" /> cbq3</label>
+          <label class="eval-radio-item"><input type="radio" name="d2_cbq" value="cbq4" /> cbq4</label>
+          <label class="eval-radio-item"><input type="radio" name="d2_cbq" value="cbq5" /> cbq5</label>
+        </div>
+      </div>
+
+      <div class="eval-card">
+        <label class="eval-card__label" for="d2-yakin">3. Tingkat Keyakinan Jawaban D2:</label>
+        <div class="eval-slider-wrap">
+          <input type="range" id="d2-yakin" min="1" max="5" value="4" />
+          <div class="eval-slider-scale"><span>1 (Sangat Ragu)</span><span>5 (Sangat Yakin)</span></div>
+          <span class="eval-slider-val" id="d2-yakin-val">Skala: 4 / 5</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="eval-btn" id="btn-next-feedback">Lanjut ke Evaluasi Akhir →</button>
+  </section>
+
+  <!-- STEP 4: FEEDBACK & SUBMIT -->
+  <section id="step-feedback" class="eval-container hidden">
+    <h2>Evaluasi Keseluruhan Dashboard</h2>
+    <p class="eval-desc">Berikan penilaian Anda mengenai kemudahan membaca informasi pada tampilan baru dashboard ini.
+    </p>
+
+    <div class="eval-card" style="margin-bottom: 20px;">
+      <label class="eval-card__label" for="input-kesulitan">Secara keseluruhan, seberapa sulit membaca informasi pada
+        dashboard ini?</label>
+      <div class="eval-slider-wrap">
+        <input type="range" id="input-kesulitan" min="1" max="5" value="2" />
+        <div class="eval-slider-scale"><span>1 (Sangat Mudah)</span><span>3 (Netral)</span><span>5 (Sangat Sulit)</span>
+        </div>
+        <span class="eval-slider-val" id="kesulitan-val">Skala: 2 / 5</span>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 24px;">
+      <label class="eval-card__label" for="input-komentar">Komentar / Masukan terkait tampilan grafik, label garis
+        acuan, atau kejelasan informasi (Opsional):</label>
+      <textarea id="input-komentar" class="eval-textarea" placeholder="Tuliskan masukan Anda di sini..."></textarea>
+    </div>
+
+    <button type="button" class="eval-btn" id="btn-submit-all">Kirim Semua Jawaban ✅</button>
+  </section>
+
+  <!-- STEP 5: SELESAI -->
+  <section id="step-done" class="eval-container hidden">
+    <h2>Terima Kasih! Respons Anda Telah Dicatat</h2>
+    <div class="score-hero">
+      <span>Skor Evaluasi Anda</span>
+      <strong id="final-score">0 / 4</strong>
+    </div>
+    <div id="submit-status-box" class="eval-alert eval-alert--success" style="display:block;">
+      Menyimpan data ke Google Sheets...
+    </div>
+    <div id="fallback-data-box" class="hidden" style="margin-top:16px;">
+      <p style="font-size:0.85rem; color:#475569;">Salinan baris data Anda (TSV siap tempel ke Google Sheets jika mode
+        offline):</p>
+      <textarea id="fallback-tsv" class="eval-textarea" readonly
+        style="font-family:monospace; font-size:0.78rem;"></textarea>
+    </div>
+    <div style="margin-top: 20px;">
+      <button type="button" class="eval-btn" style="background:#475569;" onclick="location.reload()">Ulangi untuk
+        Responden Berikutnya</button>
+    </div>
+  </section>
+
+  <!-- DASHBOARD INTERACTIVITY SCRIPT -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const districtData = {
+        "Banyumanik": { pop: "143,43", share: "8,46%", growth: "0,35%", density: "4.822,53", sexRatio: "97,14", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Candisari": { pop: "75,61", share: "4,46%", growth: "0,08%", density: "11.820,08", sexRatio: "97,36", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Gajah Mungkur": { pop: "56,35", share: "3,32%", growth: "0,08%", density: "6.030,73", sexRatio: "96,01", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Gayamsari": { pop: "70,41", share: "4,15%", growth: "0,08%", density: "11.319,94", sexRatio: "98,83", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Genuk": { pop: "132,47", share: "7,82%", growth: "2,64%", density: "5.099,22", sexRatio: "102,17", group: "A", desc: "Kepadatan dan pertumbuhan di atas acuan" },
+        "Gunungpati": { pop: "100,75", share: "5,94%", growth: "1,00%", density: "1.729,00", sexRatio: "99,74", group: "C", desc: "Kepadatan tidak di atas acuan; pertumbuhan di atas acuan" },
+        "Mijen": { pop: "89,95", share: "5,31%", growth: "3,93%", density: "1.591,35", sexRatio: "99,57", group: "C", desc: "Kepadatan tidak di atas acuan; pertumbuhan di atas acuan" },
+        "Ngaliyan": { pop: "145,50", share: "8,59%", growth: "0,96%", density: "3.384,58", sexRatio: "99,06", group: "C", desc: "Kepadatan tidak di atas acuan; pertumbuhan di atas acuan" },
+        "Pedurungan": { pop: "196,53", share: "11,60%", growth: "0,63%", density: "9.309,77", sexRatio: "97,79", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Semarang Barat": { pop: "149,33", share: "8,81%", growth: "0,11%", density: "6.888,81", sexRatio: "96,44", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Semarang Selatan": { pop: "62,18", share: "3,67%", growth: "0,09%", density: "10.456,73", sexRatio: "94,53", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Semarang Tengah": { pop: "55,21", share: "3,26%", growth: "0,10%", density: "10.672,11", sexRatio: "91,88", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Semarang Timur": { pop: "66,48", share: "3,92%", growth: "0,10%", density: "12.261,64", sexRatio: "94,28", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Semarang Utara": { pop: "117,89", share: "6,96%", growth: "0,09%", density: "10.347,60", sexRatio: "97,49", group: "B", desc: "Kepadatan di atas acuan; pertumbuhan tidak di atas acuan" },
+        "Tembalang": { pop: "198,86", share: "11,73%", growth: "1,73%", density: "5.038,38", sexRatio: "98,80", group: "A", desc: "Kepadatan dan pertumbuhan di atas acuan" },
+        "Tugu": { pop: "33,80", share: "1,99%", growth: "1,07%", density: "1.201,59", sexRatio: "100,10", group: "C", desc: "Kepadatan tidak di atas acuan; pertumbuhan di atas acuan" }
+      };
+
+      const selectEl = document.querySelector(".filter-bar select");
+      const chips = document.querySelectorAll(".quadrant-chip");
+      const rows = document.querySelectorAll(".table-card tbody tr");
+      const statusEl = document.querySelector(".filter-bar__status strong");
+      const searchInput = document.querySelector(".search-control input");
+      const resetBtn = document.querySelector(".filter-bar .text-button");
+      const detailPanel = document.querySelector(".detail-panel");
+
+      function showDistrictDetail(name) {
+        const d = districtData[name];
+        if (!d || !detailPanel) return;
+        detailPanel.classList.remove("detail-panel--empty");
+        detailPanel.innerHTML = `
+      <div class="detail-panel__header">
+        <div>
+          <p class="detail-panel__label">Rincian Kecamatan Terpilih</p>
+          <h3>Kecamatan ${name}</h3>
+        </div>
+        <button type="button" class="icon-button" aria-label="Tutup detail" id="close-detail-btn">×</button>
+      </div>
+      <div class="detail-classification">
+        <span class="classification-mark classification-mark--${d.group}">${d.group}</span>
+        <span><strong>Kelompok ${d.group}:</strong> ${d.desc}</span>
+      </div>
+      <div class="detail-comparison-scroll">
+        <table class="detail-comparison">
+          <thead>
+            <tr>
+              <th>Indikator</th>
+              <th>Kecamatan ${name}</th>
+              <th>Acuan Kota Semarang</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>Penduduk <small>ribu jiwa (2023)</small></th><td>${d.pop}</td><td>1.694,74 (total)</td></tr>
+            <tr><th>Pangsa Penduduk <small>persen terhadap kota</small></th><td>${d.share}</td><td>10,00% (ambang eksploratif)</td></tr>
+            <tr><th>Pertumbuhan <small>%/tahun (2020–2023)</small></th><td>${d.growth}</td><td>0,90%</td></tr>
+            <tr><th>Kepadatan <small>jiwa/km² (2023)</small></th><td>${d.density}</td><td>4.534,07</td></tr>
+            <tr><th>Rasio Jenis Kelamin <small>L / 100 P</small></th><td>${d.sexRatio}</td><td>97,91 (kota) / 100 (baseline)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+        rows.forEach(r => {
+          const btn = r.querySelector(".table-row-button");
+          const isMatch = btn && btn.textContent.trim() === name;
+          r.classList.toggle("is-selected", isMatch);
+          if (btn) btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
+        });
+        const closeBtn = document.getElementById("close-detail-btn");
+        if (closeBtn) {
+          closeBtn.addEventListener("click", () => {
+            detailPanel.classList.add("detail-panel--empty");
+            detailPanel.innerHTML = '<div class="detail-panel__prompt"><span aria-hidden="true">↗</span><div><h3>Pilih satu kecamatan</h3><p>Klik titik, batang, atau nama kecamatan pada tabel untuk membandingkan nilainya dengan Kota Semarang.</p></div></div>';
+            rows.forEach(r => r.classList.remove("is-selected"));
+          });
+        }
+      }
+
+      rows.forEach(r => {
+        const btn = r.querySelector(".table-row-button");
+        if (btn) {
+          btn.addEventListener("click", () => showDistrictDetail(btn.textContent.trim()));
+        }
+      });
+
+      function applyFilters() {
+        const groupVal = selectEl ? selectEl.value : "ALL";
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+          const name = row.querySelector("td:first-child").textContent.trim().toLowerCase();
+          const group = row.querySelector(".group-badge").textContent.trim();
+          const matchGroup = (groupVal === "ALL" || group === groupVal);
+          const matchQuery = (!query || name.includes(query));
+          if (matchGroup && matchQuery) {
+            row.style.display = "";
+            visibleCount++;
+          } else {
+            row.style.display = "none";
+          }
+        });
+
+        if (statusEl) {
+          statusEl.textContent = `${visibleCount} dari ${rows.length}`;
+        }
+
+        chips.forEach(chip => {
+          const chipGroup = chip.querySelector("strong").textContent.trim();
+          chip.classList.toggle("is-active", groupVal === chipGroup);
+          chip.setAttribute("aria-pressed", groupVal === chipGroup ? "true" : "false");
+        });
+
+        const exactMatch = Object.keys(districtData).find(k => k.toLowerCase() === query);
+        if (exactMatch) showDistrictDetail(exactMatch);
+      }
+
+      if (selectEl) selectEl.addEventListener("change", applyFilters);
+      if (searchInput) searchInput.addEventListener("input", applyFilters);
+      chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          const g = chip.querySelector("strong").textContent.trim();
+          if (selectEl) {
+            selectEl.value = (selectEl.value === g) ? "ALL" : g;
+            applyFilters();
+          }
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          if (selectEl) selectEl.value = "ALL";
+          if (searchInput) searchInput.value = "";
+          applyFilters();
+        });
+      }
+
+      // Dynamic CBQ badge update on metric tabs
+      const metricBtns = document.querySelectorAll(".metric-tabs button");
+      const compCard = document.querySelector("[aria-labelledby='comparison-title']");
+      if (compCard && metricBtns.length === 3) {
+        const badgeEl = compCard.querySelector(".chart-index");
+        const titleEl = compCard.querySelector("#comparison-title");
+        const labels = [
+          { badge: "CBQ 1 · Indikator: Pangsa Penduduk", title: "Pangsa penduduk" },
+          { badge: "CBQ 2 · Indikator: Pertumbuhan Penduduk", title: "Pertumbuhan penduduk" },
+          { badge: "CBQ 3 · Indikator: Kepadatan Penduduk", title: "Kepadatan penduduk" }
+        ];
+        metricBtns.forEach((btn, idx) => {
+          btn.addEventListener("click", () => {
+            metricBtns.forEach(b => b.setAttribute("aria-pressed", "false"));
+            btn.setAttribute("aria-pressed", "true");
+            if (badgeEl) badgeEl.textContent = labels[idx].badge;
+            if (titleEl) titleEl.textContent = labels[idx].title;
+          });
+        });
+      }
+    });
+  </script>
+
+  <!-- EVALUATION FLOW & APPS SCRIPT SUBMISSION -->
+  <script>
+    // =========================================================================
+    // KONFIGURASI URL GOOGLE APPS SCRIPT (Ganti dengan URL /exec Web App Anda)
+    // =========================================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyYOqIZaXhAID0sgev3qeLPOoR3dxGtEDEn2Tzx8mVZ3tC8QfFKW-Pn3v9m3_FPjeJluQ/exec";
+
+    const state = {
+      nama: "",
+      whatsapp: "",
+      d1Start: null,
+      d1FirstResp: null,
+      d1Data: null,
+      d2Start: null,
+      d2FirstResp: null,
+      d2Data: null
+    };
+
+    function setStep(stepName) {
+      const steps = ["intro", "d1", "d2", "feedback", "done"];
+      steps.forEach(s => {
+        document.getElementById("step-" + s).classList.toggle("hidden", s !== stepName);
+      });
+
+      const dashWrap = document.getElementById("dashboard-wrapper");
+      if (stepName === "d1" || stepName === "d2") {
+        dashWrap.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        dashWrap.style.display = "none";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      const idx = steps.indexOf(stepName);
+      document.querySelectorAll("#step-pills .eval-pill").forEach((pill, i) => {
+        pill.classList.remove("is-active", "is-done");
+        if (i < idx) pill.classList.add("is-done");
+        if (i === idx) pill.classList.add("is-active");
+      });
+    }
+
+    // Toggle hide/show dashboard
+    const toggleDashBtn = document.getElementById("toggle-dash-btn");
+    const dashContent = document.getElementById("dashboard-content");
+    toggleDashBtn.addEventListener("click", () => {
+      const isHidden = dashContent.classList.toggle("hidden");
+      toggleDashBtn.textContent = isHidden ? "Tampilkan Dashboard" : "Sembunyikan Dashboard";
+    });
+
+    // Slider live labels & first-response tracking
+    function bindSlider(sliderId, labelId, stage) {
+      const slider = document.getElementById(sliderId);
+      const label = document.getElementById(labelId);
+      slider.addEventListener("input", () => {
+        label.textContent = `Skala: ${slider.value} / 5`;
+        recordFirstResp(stage);
+      });
+    }
+    bindSlider("d1-yakin", "d1-yakin-val", "d1");
+    bindSlider("d2-yakin", "d2-yakin-val", "d2");
+    bindSlider("input-kesulitan", "kesulitan-val", null);
+
+    function recordFirstResp(stage) {
+      const now = performance.now();
+      if (stage === "d1" && state.d1FirstResp === null && state.d1Start !== null) {
+        state.d1FirstResp = Number(((now - state.d1Start) / 1000).toFixed(3));
+      } else if (stage === "d2" && state.d2FirstResp === null && state.d2Start !== null) {
+        state.d2FirstResp = Number(((now - state.d2Start) / 1000).toFixed(3));
+      }
+    }
+
+    document.querySelectorAll('input[name="d1_indikator"], input[name="d1_cbq"]').forEach(el => {
+      el.addEventListener("change", () => recordFirstResp("d1"));
+    });
+    document.querySelectorAll('input[name="d2_indikator"], input[name="d2_cbq"]').forEach(el => {
+      el.addEventListener("change", () => recordFirstResp("d2"));
+    });
+
+    // Step 1 -> Step 2 (D1)
+    document.getElementById("btn-start").addEventListener("click", () => {
+      const nama = document.getElementById("input-nama").value.trim();
+      const wa = document.getElementById("input-wa").value.trim();
+      const alertBox = document.getElementById("alert-intro");
+      if (!nama || !wa) {
+        alertBox.style.display = "block";
+        return;
+      }
+      alertBox.style.display = "none";
+      state.nama = nama;
+      state.whatsapp = wa;
+      setStep("d1");
+      state.d1Start = performance.now();
+    });
+
+    // Step 2 (D1) -> Step 3 (D2)
+    document.getElementById("btn-next-d2").addEventListener("click", () => {
+      const ind = document.querySelector('input[name="d1_indikator"]:checked');
+      const cbq = document.querySelector('input[name="d1_cbq"]:checked');
+      const alertBox = document.getElementById("alert-d1");
+      if (!ind || !cbq) {
+        alertBox.style.display = "block";
+        return;
+      }
+      alertBox.style.display = "none";
+      const latensi = Number(((performance.now() - state.d1Start) / 1000).toFixed(3));
+      const resp1 = state.d1FirstResp !== null ? state.d1FirstResp : latensi;
+      state.d1Data = {
+        latensi,
+        resp1,
+        indikator: ind.value,
+        cbq: cbq.value,
+        yakin: Number(document.getElementById("d1-yakin").value)
+      };
+      setStep("d2");
+      state.d2Start = performance.now();
+    });
+
+    // Step 3 (D2) -> Step 4 (Feedback)
+    document.getElementById("btn-next-feedback").addEventListener("click", () => {
+      const ind = document.querySelector('input[name="d2_indikator"]:checked');
+      const cbq = document.querySelector('input[name="d2_cbq"]:checked');
+      const alertBox = document.getElementById("alert-d2");
+      if (!ind || !cbq) {
+        alertBox.style.display = "block";
+        return;
+      }
+      alertBox.style.display = "none";
+      const latensi = Number(((performance.now() - state.d2Start) / 1000).toFixed(3));
+      const resp1 = state.d2FirstResp !== null ? state.d2FirstResp : latensi;
+      state.d2Data = {
+        latensi,
+        resp1,
+        indikator: ind.value,
+        cbq: cbq.value,
+        yakin: Number(document.getElementById("d2-yakin").value)
+      };
+      setStep("feedback");
+    });
+
+    // Format timestamp DD/MM/YYYY HH:MM:SS
+    function getFormattedTimestamp() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    function fmtComma(num) {
+      return String(num).replace(".", ",");
+    }
+
+    // Step 4 -> Submit to Google Apps Script
+    document.getElementById("btn-submit-all").addEventListener("click", async function () {
+      const btn = this;
+      btn.disabled = true;
+      btn.textContent = "Mengirim jawaban...";
+
+      const kesulitan = Number(document.getElementById("input-kesulitan").value);
+      const komentar = document.getElementById("input-komentar").value.trim();
+
+      const d1 = state.d1Data;
+      const d2 = state.d2Data;
+
+      // Kunci Jawaban: D1 = kepadatan & cbq3; D2 = multi & cbq5
+      const d1IndOk = d1.indikator === "kepadatan" ? 1 : 0;
+      const d1CbqOk = d1.cbq === "cbq3" ? 1 : 0;
+      const d2IndOk = d2.indikator === "multi" ? 1 : 0;
+      const d2CbqOk = d2.cbq === "cbq5" ? 1 : 0;
+      const skorTotal = d1IndOk + d1CbqOk + d2IndOk + d2CbqOk;
+
+      const row = [
+        getFormattedTimestamp(),
+        state.nama,
+        state.whatsapp,
+        skorTotal,
+        kesulitan,
+        fmtComma(d1.latensi),
+        fmtComma(d1.resp1),
+        d1.indikator,
+        d1.cbq,
+        d1IndOk,
+        d1CbqOk,
+        d1.yakin,
+        fmtComma(d2.latensi),
+        fmtComma(d2.resp1),
+        d2.indikator,
+        d2.cbq,
+        d2IndOk,
+        d2CbqOk,
+        d2.yakin,
+        komentar
+      ];
+
+      document.getElementById("final-score").textContent = `${skorTotal} / 4`;
+      setStep("done");
+
+      const statusBox = document.getElementById("submit-status-box");
+      const fallbackBox = document.getElementById("fallback-data-box");
+      document.getElementById("fallback-tsv").value = row.join("\t");
+
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes("TEMPEL_URL_WEB_APP")) {
+        statusBox.className = "eval-alert eval-alert--warn";
+        statusBox.textContent = "⚠️ URL Google Apps Script belum diisi pada variabel APPS_SCRIPT_URL di index.html. Data ditampilkan di bawah untuk disalin manual.";
+        fallbackBox.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        // Mode no-cors memastikan request POST tetap terkirim ke Apps Script tanpa terblokir preflight CORS browser
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ row })
+        });
+        statusBox.className = "eval-alert eval-alert--success";
+        statusBox.textContent = "✅ Jawaban berhasil dikirim dan tercatat otomatis ke Google Sheets (Responses_V2)!";
+      } catch (err) {
+        statusBox.className = "eval-alert eval-alert--error";
+        statusBox.textContent = "❌ Gagal mengirim ke server: " + err.message;
+        fallbackBox.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+
 </html>

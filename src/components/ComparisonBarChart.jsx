@@ -1,13 +1,24 @@
 import { useMemo } from 'react'
 import { COMPARISON_METRICS, createMetricConfig, getMetricTooltip, sortRecords } from '../data/selectors.js'
 import { baseChartOptions, COLORS } from '../utils/chartTheme.js'
-import { formatMetricValue } from '../utils/numberFormat.js'
+import { formatMetricValue, formatNumber, formatPercent } from '../utils/numberFormat.js'
 import AccessibleChart from './AccessibleChart.jsx'
 import ChartCard from './ChartCard.jsx'
+
+const COMPARISON_EYEBROWS = Object.freeze({
+  populationSharePct: 'CBQ 1 · Indikator: Pangsa Penduduk',
+  growthRatePct: 'CBQ 2 · Indikator: Pertumbuhan Tahunan',
+  densityPerKm2: 'CBQ 3 (Alternatif Urutan) · Indikator: Kepadatan',
+})
 
 export default function ComparisonBarChart({ districts, benchmark, metric, sortDirection, selectedDistrictId, highlightDistrictId, onMetricChange, onSortChange, onSelect }) {
   const metricConfig = useMemo(() => createMetricConfig(benchmark), [benchmark])
   const config = metricConfig[metric]
+  const markLineLabelText = useMemo(() => {
+    if (metric === 'populationSharePct') return 'Ambang Eksploratif: 10%'
+    if (metric === 'growthRatePct') return `Acuan Kota: ${formatPercent(benchmark.growthRatePct)}`
+    return `Acuan Kota: ${formatNumber(benchmark.densityPerKm2)} jiwa/km²`
+  }, [metric, benchmark])
   const option = useMemo(() => {
     const sorted = sortRecords(districts, metric, sortDirection)
     return {
@@ -45,11 +56,29 @@ export default function ComparisonBarChart({ districts, benchmark, metric, sortD
           },
         })),
         label: { show: districts.length <= 4, position: 'right', formatter: ({ value }) => formatMetricValue(metric, value) },
-        markLine: { symbol: 'none', silent: true, lineStyle: { color: COLORS.benchmark, type: 'dashed', width: 2 }, label: { show: false }, data: [{ xAxis: config.benchmark }] },
+        markLine: {
+          symbol: 'none',
+          silent: true,
+          lineStyle: { color: COLORS.benchmark, type: 'dashed', width: 2 },
+          data: [{
+            xAxis: config.benchmark,
+            label: {
+              show: true,
+              position: 'insideEndTop',
+              formatter: markLineLabelText,
+              color: '#18232e',
+              backgroundColor: 'rgba(238, 241, 243, 0.92)',
+              padding: [3, 6],
+              borderRadius: 3,
+              fontSize: 11,
+              fontWeight: 600,
+            },
+          }],
+        },
       }],
       tooltip: { ...baseChartOptions.tooltip, formatter: ({ data }) => `${getMetricTooltip(data.record, metric, config)}<br/>Data 2023${metric === 'growthRatePct' ? ' · periode 2020–2023' : ''}` },
     }
-  }, [districts, metric, sortDirection, config, selectedDistrictId, highlightDistrictId])
+  }, [districts, metric, sortDirection, config, markLineLabelText, selectedDistrictId, highlightDistrictId])
 
   const sortControl = (
     <div className="sort-control" aria-label="Urutan grafik">
@@ -59,7 +88,7 @@ export default function ComparisonBarChart({ districts, benchmark, metric, sortD
   )
 
   return (
-    <ChartCard id="comparison" eyebrow="CBQ 1–3 · Perbandingan presisi" title={config.label} description={`Ranking ${districts.length} kecamatan menurut ${config.label.toLowerCase()}.`} actions={sortControl}>
+    <ChartCard id="comparison" eyebrow={COMPARISON_EYEBROWS[metric]} title={config.label} description={`Ranking ${districts.length} kecamatan menurut ${config.label.toLowerCase()}.`} actions={sortControl}>
       <div className="metric-tabs" role="group" aria-label="Pilih metrik perbandingan">
         {COMPARISON_METRICS.map((metricKey) => <button key={metricKey} type="button" aria-pressed={metric === metricKey} onClick={() => onMetricChange(metricKey)}>{metricConfig[metricKey].shortLabel}</button>)}
       </div>

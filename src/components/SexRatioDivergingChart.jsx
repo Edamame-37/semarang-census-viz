@@ -37,7 +37,7 @@ export default function SexRatioDivergingChart({ districts, selectedDistrictId, 
   }, [districts, selectedDistrictId, highlightDistrictId])
 
   return (
-    <ChartCard id="sex-ratio" eyebrow="CBQ 4 · Arah dan besar deviasi" title="Deviasi rasio jenis kelamin" description="Batang menunjukkan rasio dikurangi 100; kiri dan kanan menunjukkan arah deviasi, bukan penilaian baik atau buruk.">
+    <ChartCard id="sex-ratio" eyebrow="CBQ 4 · Arah dan besar deviasi" title="Deviasi rasio jenis kelamin" description="Selisih rasio terhadap baseline 100 (nilai negatif = penduduk perempuan lebih banyak; nilai positif = penduduk laki-laki lebih banyak).">
       <p className="chart-reference"><span aria-hidden="true" className="reference-line reference-line--solid" />Baseline 0 ekuivalen dengan rasio 100</p>
       {districts.length ? <AccessibleChart option={option} className="chart--tall" onSelect={onSelect} ariaLabel="Grafik divergen rasio jenis kelamin terhadap titik 100. Semarang Tengah memiliki deviasi absolut terbesar, yaitu minus 8,12." /> : <p className="empty-state">Tidak ada data untuk filter aktif.</p>}
       <p className="chart-footnote">Rasio menunjukkan jumlah laki-laki per 100 perempuan, bukan persentase laki-laki atau ukuran langsung ketimpangan sosial.</p>

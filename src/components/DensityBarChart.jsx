@@ -27,14 +27,32 @@ export default function DensityBarChart({ districts, allDistricts, benchmark, se
           },
         })),
         label: { show: districts.length <= 4, position: 'right', formatter: ({ value }) => formatNumber(value) },
-        markLine: { symbol: 'none', silent: true, lineStyle: { color: COLORS.benchmark, type: 'dashed', width: 2 }, label: { show: false }, data: [{ xAxis: benchmark.densityPerKm2 }] },
+        markLine: {
+          symbol: 'none',
+          silent: true,
+          lineStyle: { color: COLORS.benchmark, type: 'dashed', width: 2 },
+          data: [{
+            xAxis: benchmark.densityPerKm2,
+            label: {
+              show: true,
+              position: 'insideEndTop',
+              formatter: `Acuan Kota: ${formatNumber(benchmark.densityPerKm2)} jiwa/km²`,
+              color: '#18232e',
+              backgroundColor: 'rgba(238, 241, 243, 0.92)',
+              padding: [3, 6],
+              borderRadius: 3,
+              fontSize: 11,
+              fontWeight: 600,
+            },
+          }],
+        },
       }],
       tooltip: { ...baseChartOptions.tooltip, formatter: ({ data, name }) => `${name}<br/>Kepadatan: <strong>${formatNumber(data.value)} jiwa/km²</strong><br/>Selisih acuan: ${formatSigned(data.value - benchmark.densityPerKm2, ' jiwa/km²')}<br/>Data 2023` },
     }
   }, [districts, benchmark, selectedDistrictId, highlightDistrictId])
 
   return (
-    <ChartCard id="density" eyebrow="CBQ 3 · Perbandingan spasial tanpa peta" title="Kepadatan penduduk per kecamatan" description="Panjang batang menunjukkan kepadatan; posisi yang sama memudahkan perbandingan presisi.">
+    <ChartCard id="density" eyebrow="CBQ 3 · Indikator: Kepadatan (1 Variabel)" title="Peringkat Kepadatan Penduduk (Univariat)" description="Membandingkan satu variabel (kepadatan jiwa/km²) antar 16 kecamatan terhadap garis acuan Kota Semarang.">
       <p className="chart-reference"><span aria-hidden="true" className="reference-line" />Acuan kota {formatNumber(benchmark.densityPerKm2)} jiwa/km²</p>
       <div className="chart-facts" aria-label="Ringkasan kepadatan seluruh kota">
         <span><strong>Tertinggi</strong> {summary.highest?.districtName} · {formatNumber(summary.highest?.densityPerKm2)}</span>
