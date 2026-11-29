@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Uji Evaluasi Dashboard Demografi Kota Semarang (BPS 2023) — Versi Revisi</title>
+  <title>Uji Kegunaan (SUS) & Evaluasi Dashboard Demografi Kota Semarang (BPS 2023)</title>
   <style>
     :root {
       --bg: #f7f8f9;
@@ -1438,7 +1438,7 @@
     }
 
 
-    /* --- STYLING INSTRUMEN UJI EVALUASI (KUESIONER MULTI-STEP) --- */
+    /* --- STYLING INSTRUMEN UJI EVALUASI & SUS --- */
     .eval-banner {
       background: #17263c;
       color: #ffffff;
@@ -1495,7 +1495,7 @@
     }
 
     .eval-container {
-      width: min(100% - clamp(32px, 5vw, 72px), 960px);
+      width: min(100% - clamp(32px, 5vw, 72px), 1020px);
       margin: 32px auto 64px;
       background: #ffffff;
       border: 1px solid #ccd3d9;
@@ -1585,6 +1585,29 @@
       cursor: pointer;
     }
 
+    .eval-consent-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px 16px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      margin-bottom: 22px;
+      font-size: 0.86rem;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .eval-consent-box input[type="checkbox"] {
+      accent-color: #16527d;
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
     .eval-input {
       width: 100%;
       padding: 10px 12px;
@@ -1632,6 +1655,83 @@
       color: #16527d;
       font-weight: 700;
       font-size: 0.8rem;
+    }
+
+    /* SUS LIKERT MATRIX */
+    .sus-list {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .sus-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 14px 16px;
+      background: #fafbfc;
+    }
+
+    .sus-item.is-missing {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .sus-item__q {
+      font-weight: 650;
+      font-size: 0.9rem;
+      color: #18232e;
+      margin: 0 0 10px;
+    }
+
+    .sus-scale-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sus-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      background: #ffffff;
+      font-size: 0.74rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sus-opt:hover {
+      border-color: #16527d;
+      background: #f0f7ff;
+    }
+
+    .sus-opt input[type="radio"] {
+      accent-color: #16527d;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .sus-opt span {
+      color: #475569;
+      line-height: 1.2;
+    }
+
+    @media (max-width: 640px) {
+      .sus-scale-row {
+        grid-template-columns: 1fr;
+      }
+
+      .sus-opt {
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 8px 12px;
+      }
     }
 
     .eval-btn {
@@ -1723,18 +1823,24 @@
       display: none !important;
     }
 
+    .score-cards-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin: 14px 0 20px;
+    }
+
     .score-hero {
-      display: inline-block;
-      padding: 14px 24px;
+      padding: 14px 22px;
       background: #e6eef4;
       border: 1px solid #16527d;
       border-radius: 6px;
-      margin: 12px 0 18px;
+      min-width: 190px;
     }
 
     .score-hero span {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #475569;
@@ -1742,8 +1848,16 @@
     }
 
     .score-hero strong {
-      font-size: 2rem;
+      font-size: 1.9rem;
       color: #16527d;
+    }
+
+    .score-hero small {
+      display: block;
+      font-size: 0.76rem;
+      color: #1e293b;
+      font-weight: 600;
+      margin-top: 2px;
     }
   </style>
 </head>
@@ -1753,14 +1867,14 @@
   <header class="eval-banner">
     <div class="eval-banner__inner">
       <div>
-        <p class="eval-banner__title">Instrumen Uji Evaluasi Dashboard Visualisasi Data (Tampilan Baru)</p>
-        <p class="eval-banner__sub">Studi Kasus: Demografi dan Rasio Jenis Kelamin Kota Semarang (BPS 2023)</p>
+        <p class="eval-banner__title">Uji Kegunaan (SUS) &amp; Kinerja Dashboard Demografi Kota Semarang</p>
+        <p class="eval-banner__sub">Evaluasi Praktikum Visualisasi Data · Studi Kasus BPS Kota Semarang 2023</p>
       </div>
       <div class="eval-step-pills" id="step-pills">
-        <span class="eval-pill is-active" data-pill="intro">1. Identitas</span>
+        <span class="eval-pill is-active" data-pill="intro">1. Identitas &amp; Kesediaan</span>
         <span class="eval-pill" data-pill="d1">2. Tugas D1</span>
         <span class="eval-pill" data-pill="d2">3. Tugas D2</span>
-        <span class="eval-pill" data-pill="feedback">4. Evaluasi</span>
+        <span class="eval-pill" data-pill="sus">4. Kuesioner SUS</span>
         <span class="eval-pill" data-pill="done">5. Selesai</span>
       </div>
     </div>
@@ -1770,8 +1884,8 @@
   <div id="dashboard-wrapper" class="dashboard-wrapper">
     <div class="dashboard-toggle-bar">
       <div class="dashboard-toggle-bar__inner">
-        <span><strong>Panduan:</strong> Amati grafik pada dashboard di bawah ini, lalu gulir ke bawah untuk menjawab
-          pertanyaan tugas.</span>
+        <span><strong>Panduan:</strong> Eksplorasi grafik pada dashboard di bawah ini, lalu gulir ke bawah untuk
+          menjawab pertanyaan tugas.</span>
         <div style="display:flex; gap:8px;">
           <a href="#eval-task-anchor" class="dashboard-toggle-btn" style="text-decoration:none;">↓ Ke Form
             Pertanyaan</a>
@@ -2918,35 +3032,49 @@
         </main>
         <footer class="site-footer">
           <p><strong>Data:</strong> 2023 <span>•</span> <strong>Pertumbuhan:</strong> 2020–2023 <span>•</span>
-            <strong>Sumber:</strong> BPS Kota Semarang, Kota Semarang Dalam Angka 2024, Tabel 3.1.1.
-          </p>
+            <strong>Sumber:</strong> BPS Kota Semarang, Kota Semarang Dalam Angka 2024, Tabel 3.1.1.</p>
           <p>Disusun untuk analisis dan pendidikan; bukan produk resmi BPS atau Pemerintah Kota Semarang.</p>
         </footer>
       </div>
     </div>
   </div>
 
-  <!-- STEP 1: IDENTITAS -->
+  <!-- STEP 1: IDENTITAS & PERNYATAAN KESEDIAAN SUKARELA -->
   <section id="step-intro" class="eval-container">
-    <h2>Selamat Datang di Uji Evaluasi Dashboard</h2>
+    <h2>Uji Kegunaan &amp; Kinerja (SUS) Dashboard Demografi Semarang</h2>
     <p class="eval-desc">
-      Anda akan diminta mengamati tampilan baru dashboard interaktif <strong>Demografi Kota Semarang (BPS 2023)</strong>
-      dan menjawab 2 tugas analisis singkat (<strong>D1</strong> dan <strong>D2</strong>). Waktu respons Anda pada
-      setiap tugas akan dicatat secara otomatis.
+      Kuesioner ini bertujuan mengevaluasi tingkat kegunaan (<em>usability</em>), kinerja, dan performa sistem dashboard
+      interaktif <strong>Demografi dan Rasio Jenis Kelamin Kota Semarang (BPS 2023)</strong> menggunakan tugas analisis
+      langsung serta standar <em>System Usability Scale</em> (SUS).
     </p>
-    <div id="alert-intro" class="eval-alert eval-alert--error">Harap isi Nama Lengkap dan Nomor WhatsApp terlebih
-      dahulu.</div>
+    <div id="alert-intro" class="eval-alert eval-alert--error">Harap isi Nama Lengkap, NIM, Nomor WhatsApp, dan centang
+      Pernyataan Kesediaan Sukarela terlebih dahulu.</div>
     <div class="eval-grid">
       <div>
-        <label class="eval-card__label" for="input-nama">Nama Lengkap *</label>
-        <input type="text" id="input-nama" class="eval-input" placeholder="Masukkan nama lengkap Anda" required />
+        <label class="eval-card__label" for="input-nama">Nama Lengkap (KAPITAL) *</label>
+        <input type="text" id="input-nama" class="eval-input" placeholder="CONTOH: BUDI SANTOSO"
+          style="text-transform:uppercase;" required />
+      </div>
+      <div>
+        <label class="eval-card__label" for="input-nim">NIM *</label>
+        <input type="text" id="input-nim" class="eval-input" placeholder="Masukkan NIM Anda" required />
       </div>
       <div>
         <label class="eval-card__label" for="input-wa">Nomor WhatsApp *</label>
         <input type="tel" id="input-wa" class="eval-input" placeholder="08xxxxxxxxxx" required />
       </div>
     </div>
-    <button type="button" class="eval-btn" id="btn-start">Mulai Uji Dashboard →</button>
+
+    <label class="eval-consent-box" for="input-consent">
+      <input type="checkbox" id="input-consent" required />
+      <span>
+        <strong>Pernyataan Kesediaan Sukarela *</strong><br />
+        Saya menyatakan bersedia secara sukarela berpartisipasi dalam uji kegunaan (SUS) dan evaluasi kinerja ini serta
+        mengizinkan data jawaban saya digunakan untuk keperluan evaluasi praktikum.
+      </span>
+    </label>
+
+    <button type="button" class="eval-btn" id="btn-start">Mulai Eksplorasi &amp; Tugas D1 →</button>
   </section>
 
   <!-- STEP 2: TUGAS D1 -->
@@ -2970,7 +3098,7 @@
     <div class="eval-grid">
       <div class="eval-card">
         <span class="eval-card__label">1. Pilih Indikator (D1):</span>
-        <div class="eval-radio-group" id="d1-ind-group">
+        <div class="eval-radio-group">
           <label class="eval-radio-item"><input type="radio" name="d1_indikator" value="kepadatan" /> kepadatan</label>
           <label class="eval-radio-item"><input type="radio" name="d1_indikator" value="multi" /> multi</label>
           <label class="eval-radio-item"><input type="radio" name="d1_indikator" value="rasio" /> rasio</label>
@@ -2981,7 +3109,7 @@
 
       <div class="eval-card">
         <span class="eval-card__label">2. Pilih Kode CBQ Grafik (D1):</span>
-        <div class="eval-radio-group" id="d1-cbq-group">
+        <div class="eval-radio-group">
           <label class="eval-radio-item"><input type="radio" name="d1_cbq" value="cbq1" /> cbq1</label>
           <label class="eval-radio-item"><input type="radio" name="d1_cbq" value="cbq2" /> cbq2</label>
           <label class="eval-radio-item"><input type="radio" name="d1_cbq" value="cbq3" /> cbq3</label>
@@ -3022,7 +3150,7 @@
     <div class="eval-grid">
       <div class="eval-card">
         <span class="eval-card__label">1. Pilih Indikator (D2):</span>
-        <div class="eval-radio-group" id="d2-ind-group">
+        <div class="eval-radio-group">
           <label class="eval-radio-item"><input type="radio" name="d2_indikator" value="kepadatan" /> kepadatan</label>
           <label class="eval-radio-item"><input type="radio" name="d2_indikator" value="multi" /> multi</label>
           <label class="eval-radio-item"><input type="radio" name="d2_indikator" value="rasio" /> rasio</label>
@@ -3033,7 +3161,7 @@
 
       <div class="eval-card">
         <span class="eval-card__label">2. Pilih Kode CBQ Grafik (D2):</span>
-        <div class="eval-radio-group" id="d2-cbq-group">
+        <div class="eval-radio-group">
           <label class="eval-radio-item"><input type="radio" name="d2_cbq" value="cbq1" /> cbq1</label>
           <label class="eval-radio-item"><input type="radio" name="d2_cbq" value="cbq2" /> cbq2</label>
           <label class="eval-radio-item"><input type="radio" name="d2_cbq" value="cbq3" /> cbq3</label>
@@ -3052,14 +3180,22 @@
       </div>
     </div>
 
-    <button type="button" class="eval-btn" id="btn-next-feedback">Lanjut ke Evaluasi Akhir →</button>
+    <button type="button" class="eval-btn" id="btn-next-sus">Lanjut ke Kuesioner SUS →</button>
   </section>
 
-  <!-- STEP 4: FEEDBACK & SUBMIT -->
-  <section id="step-feedback" class="eval-container hidden">
-    <h2>Evaluasi Keseluruhan Dashboard</h2>
-    <p class="eval-desc">Berikan penilaian Anda mengenai kemudahan membaca informasi pada tampilan baru dashboard ini.
+  <!-- STEP 4: SYSTEM USABILITY SCALE (SUS) + EVALUASI KESULITAN & KOMENTAR -->
+  <section id="step-sus" class="eval-container hidden">
+    <h2>Kuesioner System Usability Scale (SUS) &amp; Evaluasi Akhir</h2>
+    <p class="eval-desc">
+      Berdasarkan pengalaman langsung Anda menggunakan dashboard tadi, berikan penilaian untuk 10 pernyataan standar
+      <strong>System Usability Scale (SUS)</strong> berikut pada skala <strong>1 (Sangat Tidak Setuju)</strong> hingga
+      <strong>5 (Sangat Setuju)</strong>.
     </p>
+
+    <div id="alert-sus" class="eval-alert eval-alert--error">Harap lengkapi seluruh 10 item pertanyaan SUS (yang
+      ditandai merah) sebelum mengirim.</div>
+
+    <div class="sus-list" id="sus-container"></div>
 
     <div class="eval-card" style="margin-bottom: 20px;">
       <label class="eval-card__label" for="input-kesulitan">Secara keseluruhan, seberapa sulit membaca informasi pada
@@ -3084,9 +3220,17 @@
   <!-- STEP 5: SELESAI -->
   <section id="step-done" class="eval-container hidden">
     <h2>Terima Kasih! Respons Anda Telah Dicatat</h2>
-    <div class="score-hero">
-      <span>Skor Evaluasi Anda</span>
-      <strong id="final-score">0 / 4</strong>
+    <div class="score-cards-row">
+      <div class="score-hero">
+        <span>Skor Tugas (D1 &amp; D2)</span>
+        <strong id="final-score">0 / 4</strong>
+        <small>Akurasi pembacaan grafik</small>
+      </div>
+      <div class="score-hero">
+        <span>Skor SUS Anda</span>
+        <strong id="final-sus">0</strong>
+        <small id="final-sus-grade">Grade: -</small>
+      </div>
     </div>
     <div id="submit-status-box" class="eval-alert eval-alert--success" style="display:block;">
       Menyimpan data ke Google Sheets...
@@ -3266,16 +3410,64 @@
     });
   </script>
 
-  <!-- EVALUATION FLOW & APPS SCRIPT SUBMISSION -->
+  <!-- EVALUATION FLOW, SUS CALCULATOR & APPS SCRIPT SUBMISSION -->
   <script>
     // =========================================================================
     // KONFIGURASI URL GOOGLE APPS SCRIPT (Ganti dengan URL /exec Web App Anda)
     // =========================================================================
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyYOqIZaXhAID0sgev3qeLPOoR3dxGtEDEn2Tzx8mVZ3tC8QfFKW-Pn3v9m3_FPjeJluQ/exec";
 
+    const SUS_QUESTIONS = [
+      "1. Saya berpikir akan sering menggunakan sistem dashboard ini.",
+      "2. Saya merasa sistem dashboard ini terlalu rumit padahal seharusnya bisa lebih sederhana.",
+      "3. Saya merasa sistem dashboard ini mudah digunakan.",
+      "4. Saya membutuhkan bantuan dari orang teknis untuk dapat menggunakan sistem dashboard ini.",
+      "5. Saya merasa berbagai fitur dan visualisasi dalam dashboard ini terintegrasi dengan baik.",
+      "6. Saya merasa terlalu banyak ketidakkonsistenan dalam sistem dashboard ini.",
+      "7. Saya membayangkan kebanyakan orang akan cepat mempelajari cara menggunakan dashboard ini.",
+      "8. Saya merasa sistem dashboard ini sangat membingungkan / canggung untuk digunakan.",
+      "9. Saya merasa sangat percaya diri saat menggunakan sistem dashboard ini.",
+      "10. Saya perlu mempelajari banyak hal terlebih dahulu sebelum dapat menggunakan dashboard ini dengan baik."
+    ];
+
+    const SUS_LABELS = [
+      "1 · Sangat Tidak Setuju",
+      "2 · Tidak Setuju",
+      "3 · Netral",
+      "4 · Setuju",
+      "5 · Sangat Setuju"
+    ];
+
+    // Render 10 item SUS
+    const susContainer = document.getElementById("sus-container");
+    SUS_QUESTIONS.forEach((qText, idx) => {
+      const qNum = idx + 1;
+      const itemDiv = document.createElement("div");
+      itemDiv.className = "sus-item";
+      itemDiv.id = `sus-item-${qNum}`;
+
+      const optsHtml = SUS_LABELS.map((lbl, valIdx) => {
+        const val = valIdx + 1;
+        return `
+          <label class="sus-opt">
+            <input type="radio" name="sus_${qNum}" value="${val}" />
+            <span>${lbl}</span>
+          </label>
+        `;
+      }).join("");
+
+      itemDiv.innerHTML = `
+        <p class="sus-item__q">${qText}</p>
+        <div class="sus-scale-row">${optsHtml}</div>
+      `;
+      susContainer.appendChild(itemDiv);
+    });
+
     const state = {
       nama: "",
+      nim: "",
       whatsapp: "",
+      consent: "Ya",
       d1Start: null,
       d1FirstResp: null,
       d1Data: null,
@@ -3285,7 +3477,7 @@
     };
 
     function setStep(stepName) {
-      const steps = ["intro", "d1", "d2", "feedback", "done"];
+      const steps = ["intro", "d1", "d2", "sus", "done"];
       steps.forEach(s => {
         document.getElementById("step-" + s).classList.toggle("hidden", s !== stepName);
       });
@@ -3346,16 +3538,21 @@
 
     // Step 1 -> Step 2 (D1)
     document.getElementById("btn-start").addEventListener("click", () => {
-      const nama = document.getElementById("input-nama").value.trim();
+      const nama = document.getElementById("input-nama").value.trim().toUpperCase();
+      const nim = document.getElementById("input-nim").value.trim();
       const wa = document.getElementById("input-wa").value.trim();
+      const consent = document.getElementById("input-consent").checked;
       const alertBox = document.getElementById("alert-intro");
-      if (!nama || !wa) {
+
+      if (!nama || !nim || !wa || !consent) {
         alertBox.style.display = "block";
         return;
       }
       alertBox.style.display = "none";
       state.nama = nama;
+      state.nim = nim;
       state.whatsapp = wa;
+      state.consent = "Bersedia";
       setStep("d1");
       state.d1Start = performance.now();
     });
@@ -3383,8 +3580,8 @@
       state.d2Start = performance.now();
     });
 
-    // Step 3 (D2) -> Step 4 (Feedback)
-    document.getElementById("btn-next-feedback").addEventListener("click", () => {
+    // Step 3 (D2) -> Step 4 (SUS)
+    document.getElementById("btn-next-sus").addEventListener("click", () => {
       const ind = document.querySelector('input[name="d2_indikator"]:checked');
       const cbq = document.querySelector('input[name="d2_cbq"]:checked');
       const alertBox = document.getElementById("alert-d2");
@@ -3402,7 +3599,7 @@
         cbq: cbq.value,
         yakin: Number(document.getElementById("d2-yakin").value)
       };
-      setStep("feedback");
+      setStep("sus");
     });
 
     // Format timestamp DD/MM/YYYY HH:MM:SS
@@ -3416,8 +3613,47 @@
       return String(num).replace(".", ",");
     }
 
-    // Step 4 -> Submit to Google Apps Script
+    // Step 4 -> Calculate SUS & Submit to Google Apps Script
     document.getElementById("btn-submit-all").addEventListener("click", async function () {
+      const susValues = [];
+      let hasMissing = false;
+
+      for (let i = 1; i <= 10; i++) {
+        const checked = document.querySelector(`input[name="sus_${i}"]:checked`);
+        const itemEl = document.getElementById(`sus-item-${i}`);
+        if (!checked) {
+          itemEl.classList.add("is-missing");
+          hasMissing = true;
+        } else {
+          itemEl.classList.remove("is-missing");
+          susValues.push(Number(checked.value));
+        }
+      }
+
+      const alertSus = document.getElementById("alert-sus");
+      if (hasMissing) {
+        alertSus.style.display = "block";
+        alertSus.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      alertSus.style.display = "none";
+
+      // Hitung Skor SUS Standar Brooke (1996):
+      // Item ganjil (1,3,5,7,9): skor - 1
+      // Item genap (2,4,6,8,10): 5 - skor
+      // Total dikali 2.5 (rentang 0 - 100)
+      let susRawSum = 0;
+      susValues.forEach((val, idx) => {
+        const isOdd = (idx + 1) % 2 === 1;
+        susRawSum += isOdd ? (val - 1) : (5 - val);
+      });
+      const susScore = Number((susRawSum * 2.5).toFixed(1));
+
+      let susGrade = "Poor (< 51)";
+      if (susScore >= 80.3) susGrade = "Grade A · Excellent";
+      else if (susScore >= 68) susGrade = "Grade B/C · Good (Above Average)";
+      else if (susScore >= 51) susGrade = "Grade D · OK / Marginal";
+
       const btn = this;
       btn.disabled = true;
       btn.textContent = "Mengirim jawaban...";
@@ -3428,7 +3664,7 @@
       const d1 = state.d1Data;
       const d2 = state.d2Data;
 
-      // Kunci Jawaban: D1 = kepadatan & cbq3; D2 = multi & cbq5
+      // Kunci Jawaban Tugas: D1 = kepadatan & cbq3; D2 = multi & cbq5
       const d1IndOk = d1.indikator === "kepadatan" ? 1 : 0;
       const d1CbqOk = d1.cbq === "cbq3" ? 1 : 0;
       const d2IndOk = d2.indikator === "multi" ? 1 : 0;
@@ -3438,8 +3674,11 @@
       const row = [
         getFormattedTimestamp(),
         state.nama,
+        state.nim,
         state.whatsapp,
+        state.consent,
         skorTotal,
+        fmtComma(susScore),
         kesulitan,
         fmtComma(d1.latensi),
         fmtComma(d1.resp1),
@@ -3455,10 +3694,13 @@
         d2IndOk,
         d2CbqOk,
         d2.yakin,
+        ...susValues,
         komentar
       ];
 
       document.getElementById("final-score").textContent = `${skorTotal} / 4`;
+      document.getElementById("final-sus").textContent = fmtComma(susScore);
+      document.getElementById("final-sus-grade").textContent = susGrade;
       setStep("done");
 
       const statusBox = document.getElementById("submit-status-box");
@@ -3473,7 +3715,6 @@
       }
 
       try {
-        // Mode no-cors memastikan request POST tetap terkirim ke Apps Script tanpa terblokir preflight CORS browser
         await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           mode: "no-cors",
@@ -3481,7 +3722,7 @@
           body: JSON.stringify({ row })
         });
         statusBox.className = "eval-alert eval-alert--success";
-        statusBox.textContent = "✅ Jawaban berhasil dikirim dan tercatat otomatis ke Google Sheets (Responses_V2)!";
+        statusBox.textContent = "✅ Jawaban tugas dan kuesioner SUS berhasil dicatat otomatis ke Google Sheets!";
       } catch (err) {
         statusBox.className = "eval-alert eval-alert--error";
         statusBox.textContent = "❌ Gagal mengirim ke server: " + err.message;
